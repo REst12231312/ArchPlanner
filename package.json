@@ -7,7 +7,7 @@
     "server"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22.22"
   },
   "scripts": {
     "dev:client": "npm run dev -w client",
@@ -17,7 +17,10 @@
     "format": "prettier --write .",
     "typecheck": "npm run typecheck --workspaces",
     "test": "vitest run",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "postinstall": "npm run db:generate -w server",
+    "db": "npm run db -w server",
+    "db:migrate": "npm run db:migrate -w server"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -28,5 +31,8 @@
     "typescript": "~6.0",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "effect": "^3.22.1"
   }
 }

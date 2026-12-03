@@ -2,21 +2,29 @@
 
 B2B SaaS для магазинов напольных покрытий: комната → покрытие → расчёт → PDF-предложение.
 
-**Текущее состояние:** Sprint 0 (техническая часть). Есть каркас монорепозитория, минимальный API и
-3D proof-of-concept. Авторизации, базы данных и бизнес-функций ещё нет.
+**Текущее состояние:** Sprint 1. Регистрация компании, вход, роли, изоляция данных компаний, управление
+сотрудниками и каркас интерфейса. Клиентов, каталога, проектов и расчётов ещё нет.
 
 ## Требования
 
-Node.js 22+ (разработка велась на 24).
+Node.js 22.22+ (разработка велась на 24). PostgreSQL устанавливать не нужно: для разработки и тестов
+он берётся из npm-пакета `embedded-postgres`.
 
 ## Запуск
 
 ```sh
 npm ci
-cp .env.example .env   # необязательно: есть значения по умолчанию
-npm run dev:server     # API: http://localhost:4000/api/v1/health
-npm run dev:client     # UI:  http://localhost:5173 (во втором терминале)
+cp .env.example .env
+npm run db           # терминал 1: dev-БД (данные в .pgdata/), не закрывать
+npm run db:migrate   # терминал 2: применить миграции
+npm run dev:server   # терминал 2: API http://localhost:4000/api/v1/health
+npm run dev:client   # терминал 3: UI  http://localhost:5173
 ```
+
+Свой PostgreSQL: укажите `DATABASE_URL` в `.env` и пропустите `npm run db`.
+
+`npm test` сам поднимает временную БД. Чтобы использовать отдельную свою, задайте
+`TEST_DATABASE_URL` (только тестовую: в неё пишутся данные).
 
 ## Проверки
 
@@ -34,7 +42,7 @@ npm run dev:client     # UI:  http://localhost:5173 (во втором терм�
 ```
 client/src/{app,pages,features,components,shared,services}
 server/src/{modules,middleware,shared}
-server/prisma/            схема БД — Sprint 1
+server/prisma/            схема БД и миграции
 docs/                     требования, решения, API, модель данных, процесс
 tests/e2e/                E2E — Sprint 7
 ```

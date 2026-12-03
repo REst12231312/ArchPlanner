@@ -1,0 +1,193 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Field } from '../../components/Field';
+import { useForm } from '../../components/useForm';
+import { api, errorMessage } from '../../services/api';
+import { memberSchema } from '../../shared/forms';
+import { manageableRoles, ROLE_LABELS, type Role } from '../../shared/roles';
+import { useProfile } from '../auth/context';
+
+interface Member {
+  id: string;
+  fullName: string;
+  email: string;
+  role: Role;
+  status: 'active' | 'disabled';
+}
+
+interface MemberList {
+  items: Member[];
+  pageInfo: { page: number; limit: number; total: number };
+}
+
+export const TeamPage = () => {
+  const { role, user } = useProfile();
+  const allowed = manageableRoles(role);
+  const [page, setPage] = useState(1);
+  const [list, setList] = useState<MemberList | null>(null);
+  const [failure, setFailure] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState('');
+
+  const load = useCallback(async () => {
+    try {
+      setList(await api<MemberList>(`/members?page=${page}&limit=20`));
+      setFailure('');
+    } catch (error) {
+      setFailure(errorMessage(error));
+    }
+  }, [page]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const form = useForm(memberSchema, async (data) => {
+    setNotice('');
+    await api('/members', { method: 'POST', body: data });
+    setNotice(`Сотрудник ${data.fullName} добавлен`);
+    await load();
+  });
+
+  const update = async (member: Member, body: { role?: Role; status?: Member['status'] }) => {
+    setBusy(member.id);
+    setNotice('');
+    try {
+      await api(`/members/${member.id}`, { method: 'PATCH', body });
+      await load();
+      setNotice('Изменения сохранены');
+    } catch (error) {
+      setFailure(errorMessage(error));
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const pages = list ? Math.max(1, Math.ceil(list.pageInfo.total / list.pageInfo.limit)) : 1;
+
+  return (
+    <div className="page">
+      <h1>Сотрудники</h1>
+      {failure && (
+        <p className="alert" role="alert">
+          {failure}{' '}
+          <button type="button" onClick={() => void load()}>
+            Повторить
+          </button>
+        </p>
+      )}
+      <p className="success" role="status">
+        {notice}
+      </p>
+
+      {!list && !failure && <p role="status">Загрузка…</p>}
+      {list && list.items.length === 0 && <p>Сотрудников нет.</p>}
+      {list && list.items.length > 0 && (
+        <table>
+          <thead>
+            <tr>
+              <th>Имя</th>
+              <th>Email</th>
+              <th>Роль</th>
+              <th>Статус</th>
+              <th>Действия</th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.items.map((member) => {
+              const editable =
+                member.email !== user.email && allowed.includes(member.role as 'admin' | 'manager');
+              return (
+                <tr key={member.id}>
+                  <td>{member.fullName}</td>
+                  <td>{member.email}</td>
+                  <td>
+                    {editable && allowed.length > 1 ? (
+                      <select
+                        aria-label={`Роль: ${member.fullName}`}
+                        value={member.role}
+                        disabled={busy === member.id}
+                        onChange={(e) => void update(member, { role: e.target.value as Role })}
+                      >
+                        {allowed.map((r) => (
+                          <option key={r} value={r}>
+                            {ROLE_LABELS[r]}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      ROLE_LABELS[member.role]
+                    )}
+                  </td>
+                  <td>{member.status === 'active' ? 'Активен' : 'Отключён'}</td>
+                  <td>
+                    {editable && (
+                      <button
+                        type="button"
+                        disabled={busy === member.id}
+                        onClick={() =>
+                          void update(member, {
+                            status: member.status === 'active' ? 'disabled' : 'active',
+                          })
+                        }
+                      >
+                        {member.status === 'active' ? 'Отключить' : 'Включить'}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+      {pages > 1 && (
+        <p>
+          <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            Назад
+          </button>{' '}
+          {page} из {pages}{' '}
+          <button type="button" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+            Далее
+          </button>
+        </p>
+      )}
+
+      <form className="card" onSubmit={form.onSubmit} noValidate>
+        <h2>Добавить сотрудника</h2>
+        {form.failure && (
+          <p className="alert" role="alert">
+            {form.failure}
+          </p>
+        )}
+        <Field label="Имя" name="fullName" autoComplete="off" error={form.errors.fullName} />
+        <Field
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="off"
+          error={form.errors.email}
+        />
+        <Field
+          label="Временный пароль (от 10 символов)"
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          error={form.errors.password}
+        />
+        <div className="field">
+          <label htmlFor="role">Роль</label>
+          <select id="role" name="role" defaultValue="manager">
+            {allowed.map((r) => (
+              <option key={r} value={r}>
+                {ROLE_LABELS[r]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <button className="primary" type="submit" disabled={form.pending}>
+          {form.pending ? 'Добавляем…' : 'Добавить'}
+        </button>
+      </form>
+    </div>
+  );
+};

@@ -1,12 +1,42 @@
+import cookieParser from 'cookie-parser';
 import express from 'express';
+import helmet from 'helmet';
+import { requireSameOrigin } from './middleware/csrf.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
+import { authRouter, DEFAULT_RATE_LIMITS, type RateLimits } from './modules/auth/auth.routes.js';
+import { createSessions } from './modules/auth/session.js';
 import { healthRouter } from './modules/health/health.routes.js';
+import { membersRouter } from './modules/members/members.routes.js';
+import type { Db } from './shared/db.js';
+import type { Env } from './shared/env.js';
 
-export const createApp = () => {
+export const createApp = ({
+  db,
+  env,
+  rateLimits = DEFAULT_RATE_LIMITS,
+}: {
+  db: Db;
+  env: Env;
+  rateLimits?: RateLimits;
+}) => {
   const app = express();
+  const sessions = createSessions(db, env);
+
   app.disable('x-powered-by');
+  app.set('trust proxy', env.TRUST_PROXY);
+  app.use(helmet());
+  app.use((_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
+  app.use(requireSameOrigin(env.CLIENT_ORIGIN));
   app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
+
   app.use('/api/v1', healthRouter);
+  app.use('/api/v1', authRouter(db, sessions, rateLimits));
+  app.use('/api/v1', membersRouter(db, sessions));
+
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;

@@ -43,11 +43,6 @@ export const RoomStudioPoc = () => {
 
   return (
     <div className="studio">
-      <header>
-        <strong>ArchPlanner Sales</strong>
-        <span>Room Studio — 3D proof-of-concept</span>
-      </header>
-
       <aside aria-label="Покрытия">
         <h2>Покрытие пола</h2>
         {FLOOR_MATERIALS.map((item) => (
@@ -65,10 +60,10 @@ export const RoomStudioPoc = () => {
         <p className="hint">Демо-материалы. Визуализация ориентировочная.</p>
       </aside>
 
-      <main>
+      <div className="scene">
         <RoomScene room={room} material={material} />
         <p className="controls">ЛКМ — поворот · колесо — масштаб · ПКМ — перемещение</p>
-      </main>
+      </div>
 
       <aside aria-label="Параметры комнаты">
         <h2>Комната</h2>

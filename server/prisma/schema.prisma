@@ -1,0 +1,70 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  MANAGER
+}
+
+enum Status {
+  ACTIVE
+  DISABLED
+}
+
+model Company {
+  id           String          @id @default(uuid()) @db.Uuid
+  name         String          @db.VarChar(200)
+  currency     String          @default("KZT") @db.Char(3)
+  legalDetails Json?
+  createdAt    DateTime        @default(now()) @db.Timestamptz(3)
+  members      CompanyMember[]
+}
+
+model User {
+  id           String          @id @default(uuid()) @db.Uuid
+  /// Хранится в нижнем регистре: уникальность без учёта регистра.
+  email        String          @unique @db.VarChar(254)
+  passwordHash String
+  fullName     String          @db.VarChar(200)
+  status       Status          @default(ACTIVE)
+  createdAt    DateTime        @default(now()) @db.Timestamptz(3)
+  memberships  CompanyMember[]
+}
+
+model CompanyMember {
+  id        String    @id @default(uuid()) @db.Uuid
+  companyId String    @db.Uuid
+  userId    String    @db.Uuid
+  role      Role
+  status    Status    @default(ACTIVE)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  company   Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  sessions  Session[]
+
+  @@unique([companyId, userId])
+  @@index([userId])
+}
+
+model Session {
+  id        String        @id @default(uuid()) @db.Uuid
+  /// SHA-256 от токена из cookie; сам токен в БД не хранится.
+  tokenHash String        @unique @db.Char(64)
+  csrfToken String        @db.VarChar(64)
+  memberId  String        @db.Uuid
+  expiresAt DateTime      @db.Timestamptz(3)
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  member    CompanyMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@index([expiresAt])
+}

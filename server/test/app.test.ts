@@ -1,9 +1,10 @@
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
-import { createApp } from '../src/app.js';
+import { afterAll, describe, expect, it } from 'vitest';
+import { post, setupApp } from './helpers.js';
 
 describe('API baseline', () => {
-  const app = createApp();
+  const { app, db } = setupApp();
+  afterAll(() => db.$disconnect());
 
   it('GET /api/v1/health → 200', async () => {
     const res = await request(app).get('/api/v1/health');
@@ -18,10 +19,7 @@ describe('API baseline', () => {
   });
 
   it('битый JSON → 400 без stack trace', async () => {
-    const res = await request(app)
-      .post('/api/v1/health')
-      .set('Content-Type', 'application/json')
-      .send('{bad');
+    const res = await post(app, '/auth/login').set('Content-Type', 'application/json').send('{bad');
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('BAD_REQUEST');
     expect(JSON.stringify(res.body)).not.toContain('at ');

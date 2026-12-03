@@ -4,6 +4,10 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   CLIENT_ORIGIN: z.url().default('http://localhost:5173'),
+  DATABASE_URL: z.string().min(1, 'Не задан DATABASE_URL (см. .env.example)'),
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 });
 
-export const loadEnv = (source: NodeJS.ProcessEnv = process.env) => envSchema.parse(source);
+export type Env = z.infer<typeof envSchema>;
+
+export const loadEnv = (source: NodeJS.ProcessEnv = process.env): Env => envSchema.parse(source);

@@ -7,3 +7,5 @@ coverage/
 *.log
 uploads/
 .claude/settings.local.json
+.pgdata/
+server/src/generated/

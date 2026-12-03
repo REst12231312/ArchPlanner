@@ -1,0 +1,62 @@
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+    readonly fields: Record<string, string> = {},
+  ) {
+    super(message);
+  }
+}
+
+let csrfToken = '';
+let onUnauthorized = () => {};
+
+export const setCsrfToken = (value: string) => {
+  csrfToken = value;
+};
+
+export const setUnauthorizedHandler = (handler: () => void) => {
+  onUnauthorized = handler;
+};
+
+interface ErrorBody {
+  error?: { code?: string; message?: string; details?: { path: string; message: string }[] | null };
+}
+
+export const api = async <T>(
+  path: string,
+  options: { method?: 'GET' | 'POST' | 'PATCH'; body?: unknown } = {},
+): Promise<T> => {
+  const { method = 'GET', body } = options;
+  let response: Response;
+  try {
+    response = await fetch(`/api/v1${path}`, {
+      method,
+      credentials: 'same-origin',
+      headers: {
+        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        ...(method !== 'GET' && csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+      ...(body !== undefined && { body: JSON.stringify(body) }),
+    });
+  } catch {
+    throw new ApiError(0, 'NETWORK', 'Нет связи с сервером. Проверьте подключение.');
+  }
+
+  if (response.status === 204) return undefined as T;
+  const data = (await response.json().catch(() => null)) as unknown;
+  if (response.ok && data !== null) return data as T;
+
+  const error = (data as ErrorBody | null)?.error;
+  if (response.status === 401 && error?.code === 'UNAUTHORIZED') onUnauthorized();
+  throw new ApiError(
+    response.status,
+    error?.code ?? 'UNKNOWN',
+    error?.message ?? 'Сервер недоступен. Повторите позже.',
+    Object.fromEntries((error?.details ?? []).map((d) => [d.path, d.message])),
+  );
+};
+
+export const errorMessage = (error: unknown) =>
+  error instanceof ApiError ? error.message : 'Что-то пошло не так';
