@@ -5,6 +5,7 @@ import { useResource } from '../../components/useResource';
 import { api, errorMessage } from '../../services/api';
 import { manageableRoles } from '../../shared/roles';
 import { useProfile } from '../auth/context';
+import { EstimateHistory } from '../estimates/History';
 import { STATUSES, type Project, type ProjectDetails, type Room } from './model';
 import { FloorPlan } from './FloorPlan';
 import { NewRoomForm } from './NewRoomForm';
@@ -155,10 +156,15 @@ export const ProjectPage = () => {
             // MVP: одна комната в интерфейсе, хотя модель данных допускает несколько.
             <NewRoomForm projectId={project.id} />
           )}
-          <section className="empty">
-            <h2>Сметы и предложения</h2>
-            <p>Расчёт появится в Спринте 5, PDF — в Спринте 6.</p>
-          </section>
+          {resource.data.rooms[0] && (
+            <p>
+              <Link className="action" to={`/projects/${project.id}/estimate`}>
+                Рассчитать смету
+              </Link>
+            </p>
+          )}
+          <EstimateHistory projectId={project.id} version={0} />
+          <p className="hint">Коммерческое предложение и PDF появятся в Спринте 6.</p>
         </>
       )}
     </div>

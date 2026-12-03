@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Field } from '../../components/Field';
 import { priceLabel, type Product } from '../catalog/model';
 import type { StudioForm } from './design';
@@ -15,6 +16,7 @@ export const PropertiesPanel = (props: {
   errors: Record<string, string>;
   product: Product | null;
   disabled: boolean;
+  summary: ReactNode;
   onChange: (patch: Partial<StudioForm>) => void;
 }) => {
   const { form, product, disabled, onChange } = props;
@@ -113,7 +115,9 @@ export const PropertiesPanel = (props: {
           )}
         </>
       )}
-      <p className="hint">Визуализация ориентировочная. Расчёт и итог появятся в смете.</p>
+      <h2>Расчёт</h2>
+      {props.summary}
+      <p className="hint">Визуализация ориентировочная.</p>
     </aside>
   );
 };

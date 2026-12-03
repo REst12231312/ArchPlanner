@@ -4,6 +4,7 @@ import { useAuth, useProfile } from '../features/auth/context';
 import { CatalogPage } from '../features/catalog/CatalogPage';
 import { NewProductPage, ProductPage } from '../features/catalog/ProductPages';
 import { CustomerPage, CustomersPage } from '../features/customers/CustomerPages';
+import { EstimatePage } from '../features/estimates/EstimatePage';
 import { ProjectPage } from '../features/projects/ProjectPage';
 import { ProjectsPage } from '../features/projects/ProjectsPage';
 import { StudioPage } from '../features/studio/StudioPage';
@@ -53,6 +54,7 @@ export const App = () => {
         <Route path="projects" element={<ProjectsPage />} />
         <Route path="projects/:id" element={<ProjectPage />} />
         <Route path="projects/:id/studio" element={<StudioPage />} />
+        <Route path="projects/:id/estimate" element={<EstimatePage />} />
         <Route path="customers" element={<CustomersPage />} />
         <Route path="customers/:id" element={<CustomerPage />} />
         <Route path="catalog" element={<CatalogPage />} />

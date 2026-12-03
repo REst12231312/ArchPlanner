@@ -134,6 +134,11 @@ export const useStudio = (userId: string, room: StudioRoom) => {
       });
     },
     save: () => void autosave.flush(),
+    /** true — всё сохранено на сервере. */
+    saveNow: async () => {
+      await autosave.flush();
+      return autosave.state() === 'saved';
+    },
     restoreDraft: () => {
       if (!draft) return;
       update(toForm(draft.value));

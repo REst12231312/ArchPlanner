@@ -6,6 +6,7 @@ import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 import { authRouter, DEFAULT_RATE_LIMITS, type RateLimits } from './modules/auth/auth.routes.js';
 import { createSessions } from './modules/auth/session.js';
 import { customersRouter } from './modules/customers/customers.routes.js';
+import { estimatesRouter } from './modules/estimates/estimates.routes.js';
 import { filesRouter } from './modules/files/files.routes.js';
 import type { Storage } from './modules/files/storage.js';
 import { productsRouter } from './modules/products/products.routes.js';
@@ -47,6 +48,7 @@ export const createApp = ({
   app.use('/api/v1', productsRouter(db, sessions));
   app.use('/api/v1', customersRouter(db, sessions));
   app.use('/api/v1', projectsRouter(db, sessions));
+  app.use('/api/v1', estimatesRouter(db, sessions));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

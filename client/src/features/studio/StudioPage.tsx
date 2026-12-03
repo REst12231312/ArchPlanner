@@ -1,8 +1,9 @@
 import { lazy, Suspense, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { LoadState } from '../../components/states';
 import { useResource } from '../../components/useResource';
 import { useProfile } from '../auth/context';
+import { StudioTotal } from '../estimates/StudioTotal';
 import { FloorPlan } from '../projects/FloorPlan';
 import type { Project, ProjectDetails } from '../projects/model';
 import type { SaveState } from './autosave';
@@ -30,6 +31,18 @@ const Studio = ({ project, room }: { project: Project; room: StudioRoom }) => {
   const readOnly = Boolean(project.archivedAt);
   const locked = readOnly || studio.draft !== null;
   const { design } = studio.valid;
+  const navigate = useNavigate();
+
+  // Смета считается по серверной версии комнаты, поэтому сначала сохраняем.
+  const openEstimate = async () => {
+    if (readOnly || (await studio.saveNow())) await navigate(`/projects/${project.id}/estimate`);
+  };
+
+  const { product, snapshot } = studio;
+  const estimateRequest =
+    studio.state === 'saved' && !locked && product?.active
+      ? { roomId: room.id, productId: product.id, roomVersion: snapshot.version }
+      : null;
 
   return (
     <div className="studio">
@@ -52,7 +65,11 @@ const Studio = ({ project, room }: { project: Project; room: StudioRoom }) => {
             </button>
           ))}
         </div>
-        <button type="button" disabled title="Появится в Спринте 5">
+        <button
+          type="button"
+          disabled={studio.draft !== null || studio.invalid || studio.state === 'conflict'}
+          onClick={() => void openEstimate()}
+        >
           Смета
         </button>
         <button type="button" disabled title="Появится в Спринте 6">
@@ -126,6 +143,7 @@ const Studio = ({ project, room }: { project: Project; room: StudioRoom }) => {
         product={studio.product}
         disabled={locked}
         onChange={studio.change}
+        summary={<StudioTotal projectId={project.id} request={estimateRequest} />}
       />
     </div>
   );

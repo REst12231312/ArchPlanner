@@ -451,3 +451,24 @@ aside input[type='color'] {
   max-width: 520px;
   margin-bottom: 16px;
 }
+.card.wide {
+  max-width: 620px;
+  margin-bottom: 24px;
+}
+.total {
+  font-size: 16px;
+}
+.total strong {
+  font-size: 20px;
+}
+aside .total strong {
+  font-size: 18px;
+}
+.estimate {
+  max-width: 620px;
+  margin-bottom: 8px;
+}
+.estimate > button {
+  width: 100%;
+  text-align: left;
+}

@@ -149,3 +149,20 @@ describe('уход из редактора', () => {
     expect(t.log.draft).toBe('b');
   });
 });
+
+describe('сохранение перед переходом к смете', () => {
+  it('flush дожидается и изменения, сделанного во время запроса', async () => {
+    const t = setup();
+    t.autosave.change('b');
+    void t.autosave.flush();
+    t.autosave.change('c');
+    let done = false;
+    void t.autosave.flush().then(() => (done = true));
+
+    await t.settle('ok');
+    expect(done).toBe(false);
+    await t.settle('ok');
+    expect(done).toBe(true);
+    expect(t.autosave.state()).toBe('saved');
+  });
+});

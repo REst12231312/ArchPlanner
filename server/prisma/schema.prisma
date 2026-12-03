@@ -42,6 +42,7 @@ model User {
   status       Status          @default(ACTIVE)
   createdAt    DateTime        @default(now()) @db.Timestamptz(3)
   memberships  CompanyMember[]
+  estimates    Estimate[]
 }
 
 model CompanyMember {
@@ -177,6 +178,7 @@ model Project {
   customer    Customer      @relation(fields: [companyId, customerId], references: [companyId, id], onDelete: Restrict)
   owner       CompanyMember @relation(fields: [companyId, ownerUserId], references: [companyId, userId], onDelete: Restrict)
   rooms       Room[]
+  estimates   Estimate[]
 
   @@index([companyId, archivedAt, updatedAt])
   @@index([companyId, status])
@@ -196,6 +198,7 @@ model Room {
   updatedAt  DateTime             @updatedAt @db.Timestamptz(3)
   project    Project              @relation(fields: [projectId], references: [id], onDelete: Restrict)
   materials  MaterialAssignment[]
+  estimates  Estimate[]
 
   @@index([projectId])
 }
@@ -217,4 +220,37 @@ model MaterialAssignment {
 
   @@unique([roomId, surfaceType])
   @@index([productId])
+}
+
+/// Смета неизменяема: все входные данные и товар сохранены снимками.
+model Estimate {
+  id                String         @id @default(uuid()) @db.Uuid
+  projectId         String         @db.Uuid
+  roomId            String         @db.Uuid
+  version           Int
+  inputSnapshotJson Json
+  totalMinor        BigInt
+  createdBy         String         @db.Uuid
+  createdAt         DateTime       @default(now()) @db.Timestamptz(3)
+  project           Project        @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  room              Room           @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  author            User           @relation(fields: [createdBy], references: [id], onDelete: Restrict)
+  items             EstimateItem[]
+
+  @@unique([roomId, version])
+  @@index([projectId, createdAt])
+}
+
+model EstimateItem {
+  id                  String   @id @default(uuid()) @db.Uuid
+  estimateId          String   @db.Uuid
+  productSnapshotJson Json
+  quantity            Decimal  @db.Decimal(20, 10)
+  unit                SaleUnit
+  packCount           Int?
+  priceMinor          BigInt
+  lineTotalMinor      BigInt
+  estimate            Estimate @relation(fields: [estimateId], references: [id], onDelete: Cascade)
+
+  @@index([estimateId])
 }

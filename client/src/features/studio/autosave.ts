@@ -139,6 +139,7 @@ export const createAutosave = <T>(options: AutosaveOptions<T>) => {
       emit('dirty');
       return run();
     },
+    state: () => state,
     attach() {
       attached = true;
       if (!running && state === 'dirty') schedule(delayMs);
