@@ -333,3 +333,37 @@ dd {
 .grid.cards {
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 }
+
+.room {
+  display: grid;
+  grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+.planbox {
+  min-width: 0;
+}
+.plan {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  fill: #1c2430;
+}
+.plan-floor {
+  fill: #f3ead9;
+  stroke: #3d4756;
+}
+.plan-dimension {
+  fill: none;
+  stroke: #5d6878;
+}
+.unsaved {
+  font-weight: 600;
+  color: #8a5300;
+}
+@media (max-width: 800px) {
+  .room {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

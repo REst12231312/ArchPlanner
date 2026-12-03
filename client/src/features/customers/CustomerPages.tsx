@@ -4,6 +4,9 @@ import { LoadState, Pagination, type PageInfo } from '../../components/states';
 import { useDebounced } from '../../components/useDebounced';
 import { useResource } from '../../components/useResource';
 import { api, errorMessage } from '../../services/api';
+import type { Project } from '../projects/model';
+import { NewProjectForm } from '../projects/NewProjectForm';
+import { ProjectTable } from '../projects/ProjectTable';
 import { CustomerForm } from './CustomerForm';
 import type { Customer } from './model';
 
@@ -88,6 +91,21 @@ export const CustomersPage = () => {
   );
 };
 
+const CustomerProjects = ({ customer }: { customer: Customer }) => {
+  const list = useResource<{ items: Project[]; pageInfo: PageInfo }>(
+    `/projects?customerId=${customer.id}&limit=100`,
+  );
+  return (
+    <section>
+      <h2>Проекты клиента</h2>
+      <LoadState {...list} />
+      {list.data?.items.length === 0 && <p className="empty">Проектов пока нет.</p>}
+      {list.data && list.data.items.length > 0 && <ProjectTable projects={list.data.items} />}
+      {!customer.archivedAt && <NewProjectForm customerId={customer.id} />}
+    </section>
+  );
+};
+
 export const CustomerPage = () => {
   const { id = '' } = useParams();
   const resource = useResource<{ customer: Customer }>(`/customers/${encodeURIComponent(id)}`);
@@ -146,10 +164,7 @@ export const CustomerPage = () => {
               resource.reload();
             }}
           />
-          <section className="empty">
-            <h2>Проекты клиента</h2>
-            <p>Появятся в Спринте 3.</p>
-          </section>
+          <CustomerProjects customer={customer} />
         </>
       )}
     </div>

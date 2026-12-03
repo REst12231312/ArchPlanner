@@ -5,9 +5,11 @@ import { useAuth, useProfile } from '../features/auth/context';
 import { CatalogPage } from '../features/catalog/CatalogPage';
 import { NewProductPage, ProductPage } from '../features/catalog/ProductPages';
 import { CustomerPage, CustomersPage } from '../features/customers/CustomerPages';
+import { ProjectPage } from '../features/projects/ProjectPage';
+import { ProjectsPage } from '../features/projects/ProjectsPage';
 import { TeamPage } from '../features/team/TeamPage';
 import { LoginPage, RegisterPage } from '../pages/AuthPages';
-import { DashboardPage, NotFoundPage, ProjectsPage } from '../pages/SectionPages';
+import { DashboardPage, NotFoundPage } from '../pages/SectionPages';
 import { manageableRoles } from '../shared/roles';
 
 // Three.js загружается отдельным чанком, только при открытии редактора.
@@ -54,6 +56,7 @@ export const App = () => {
       <Route element={<AppShell />}>
         <Route index element={<DashboardPage />} />
         <Route path="projects" element={<ProjectsPage />} />
+        <Route path="projects/:id" element={<ProjectPage />} />
         <Route path="customers" element={<CustomersPage />} />
         <Route path="customers/:id" element={<CustomerPage />} />
         <Route path="catalog" element={<CatalogPage />} />

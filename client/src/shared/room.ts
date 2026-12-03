@@ -8,7 +8,11 @@ export const ROOM_LIMITS = {
 } as const;
 
 const dimension = ({ min, max }: { min: number; max: number }) =>
-  z.number({ error: 'Введите число' }).min(min, `Минимум ${min} м`).max(max, `Максимум ${max} м`);
+  z
+    .number({ error: 'Введите число' })
+    .min(min, `Минимум ${min} м`)
+    .max(max, `Максимум ${max} м`)
+    .multipleOf(0.001, 'Точность — до миллиметра');
 
 export const roomSchema = z.object({
   length: dimension(ROOM_LIMITS.length),

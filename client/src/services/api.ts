@@ -21,8 +21,16 @@ export const setUnauthorizedHandler = (handler: () => void) => {
 };
 
 interface ErrorBody {
-  error?: { code?: string; message?: string; details?: { path: string; message: string }[] | null };
+  error?: { code?: string; message?: string; details?: unknown };
 }
+
+/** Ошибки полей приходят списком; у других кодов details может быть объектом. */
+const fieldsOf = (details: unknown): Record<string, string> =>
+  Array.isArray(details)
+    ? Object.fromEntries(
+        (details as { path: string; message: string }[]).map((d) => [d.path, d.message]),
+      )
+    : {};
 
 export const api = async <T>(
   path: string,
@@ -56,7 +64,7 @@ export const api = async <T>(
     response.status,
     error?.code ?? 'UNKNOWN',
     error?.message ?? 'Сервер недоступен. Повторите позже.',
-    Object.fromEntries((error?.details ?? []).map((d) => [d.path, d.message])),
+    fieldsOf(error?.details),
   );
 };
 

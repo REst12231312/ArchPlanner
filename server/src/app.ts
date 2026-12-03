@@ -11,6 +11,7 @@ import type { Storage } from './modules/files/storage.js';
 import { productsRouter } from './modules/products/products.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { membersRouter } from './modules/members/members.routes.js';
+import { projectsRouter } from './modules/projects/projects.routes.js';
 import type { Db } from './shared/db.js';
 import type { Env } from './shared/env.js';
 
@@ -45,6 +46,7 @@ export const createApp = ({
   app.use('/api/v1', filesRouter(db, sessions, storage));
   app.use('/api/v1', productsRouter(db, sessions));
   app.use('/api/v1', customersRouter(db, sessions));
+  app.use('/api/v1', projectsRouter(db, sessions));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
