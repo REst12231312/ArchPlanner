@@ -19,6 +19,10 @@ export const DashboardPage = () => {
         <section className="empty">
           <h2>Быстрые действия</h2>
           <p>
+            <Link to="/customers">Добавить клиента</Link>
+            <br />
+            <Link to="/catalog">Открыть каталог</Link>
+            <br />
             <Link to="/studio-demo">Открыть 3D-демо комнаты</Link>
           </p>
         </section>
@@ -35,8 +39,6 @@ const section = (title: string, text: string) => () => (
 );
 
 export const ProjectsPage = section('Проекты', 'Создание проектов и комнат появится в Спринте 3.');
-export const CustomersPage = section('Клиенты', 'База клиентов появится в Спринте 2.');
-export const CatalogPage = section('Каталог', 'Товары, фото и текстуры появятся в Спринте 2.');
 
 export const NotFoundPage = () => (
   <div className="page">

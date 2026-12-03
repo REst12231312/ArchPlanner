@@ -5,10 +5,16 @@ PostgreSQL + Prisma. Схема: [schema.prisma](../server/prisma/schema.prisma)
 
 | Таблица       | Назначение                            | Ограничения                                   |
 | ------------- | ------------------------------------- | --------------------------------------------- |
-| Company       | компания, валюта KZT                  | `logoFileId` добавится вместе с FileAsset     |
+| Company       | компания, валюта KZT                  | логотип добавится вместе с реквизитами        |
 | User          | пользователь, хеш Argon2id            | unique(email), email в нижнем регистре        |
 | CompanyMember | роль и статус пользователя в компании | unique(companyId, userId), index(userId)      |
 | Session       | серверная сессия                      | unique(tokenHash), index(memberId, expiresAt) |
+| Product       | товар, цена BIGINT в тиынах           | unique(companyId, sku), CHECK (см. ниже)      |
+| FileAsset     | метаданные загруженного файла         | unique(storageKey), index(companyId, purpose) |
+| Customer      | клиент, архивируется                  | index(companyId, archivedAt, name)            |
+
+CHECK-ограничения Product заданы в миграции вручную: цена и площадь упаковки больше 0, площадь
+обязательна при продаже упаковками, запас 0–50 %, стороны текстуры задаются вместе.
 
 Изменение схемы: поправить `schema.prisma`, при запущенной dev-БД выполнить в `server/`
 `npx prisma migrate dev --name <имя>`.

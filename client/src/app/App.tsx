@@ -2,15 +2,12 @@ import { lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from '../components/AppShell';
 import { useAuth, useProfile } from '../features/auth/context';
+import { CatalogPage } from '../features/catalog/CatalogPage';
+import { NewProductPage, ProductPage } from '../features/catalog/ProductPages';
+import { CustomerPage, CustomersPage } from '../features/customers/CustomerPages';
 import { TeamPage } from '../features/team/TeamPage';
 import { LoginPage, RegisterPage } from '../pages/AuthPages';
-import {
-  CatalogPage,
-  CustomersPage,
-  DashboardPage,
-  NotFoundPage,
-  ProjectsPage,
-} from '../pages/SectionPages';
+import { DashboardPage, NotFoundPage, ProjectsPage } from '../pages/SectionPages';
 import { manageableRoles } from '../shared/roles';
 
 // Three.js загружается отдельным чанком, только при открытии редактора.
@@ -58,7 +55,10 @@ export const App = () => {
         <Route index element={<DashboardPage />} />
         <Route path="projects" element={<ProjectsPage />} />
         <Route path="customers" element={<CustomersPage />} />
+        <Route path="customers/:id" element={<CustomerPage />} />
         <Route path="catalog" element={<CatalogPage />} />
+        <Route path="catalog/new" element={<NewProductPage />} />
+        <Route path="catalog/:id" element={<ProductPage />} />
         <Route path="team" element={<TeamRoute />} />
         <Route path="studio-demo" element={<RoomStudioPoc />} />
         <Route path="*" element={<NotFoundPage />} />

@@ -5,6 +5,10 @@ import { requireSameOrigin } from './middleware/csrf.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 import { authRouter, DEFAULT_RATE_LIMITS, type RateLimits } from './modules/auth/auth.routes.js';
 import { createSessions } from './modules/auth/session.js';
+import { customersRouter } from './modules/customers/customers.routes.js';
+import { filesRouter } from './modules/files/files.routes.js';
+import type { Storage } from './modules/files/storage.js';
+import { productsRouter } from './modules/products/products.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { membersRouter } from './modules/members/members.routes.js';
 import type { Db } from './shared/db.js';
@@ -13,10 +17,12 @@ import type { Env } from './shared/env.js';
 export const createApp = ({
   db,
   env,
+  storage,
   rateLimits = DEFAULT_RATE_LIMITS,
 }: {
   db: Db;
   env: Env;
+  storage: Storage;
   rateLimits?: RateLimits;
 }) => {
   const app = express();
@@ -36,6 +42,9 @@ export const createApp = ({
   app.use('/api/v1', healthRouter);
   app.use('/api/v1', authRouter(db, sessions, rateLimits));
   app.use('/api/v1', membersRouter(db, sessions));
+  app.use('/api/v1', filesRouter(db, sessions, storage));
+  app.use('/api/v1', productsRouter(db, sessions));
+  app.use('/api/v1', customersRouter(db, sessions));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

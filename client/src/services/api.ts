@@ -29,16 +29,18 @@ export const api = async <T>(
   options: { method?: 'GET' | 'POST' | 'PATCH'; body?: unknown } = {},
 ): Promise<T> => {
   const { method = 'GET', body } = options;
+  // Blob отправляется как есть (загрузка файла), остальное — как JSON.
+  const contentType = body instanceof Blob ? body.type : 'application/json';
   let response: Response;
   try {
     response = await fetch(`/api/v1${path}`, {
       method,
       credentials: 'same-origin',
       headers: {
-        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        ...(body !== undefined && { 'Content-Type': contentType }),
         ...(method !== 'GET' && csrfToken && { 'X-CSRF-Token': csrfToken }),
       },
-      ...(body !== undefined && { body: JSON.stringify(body) }),
+      ...(body !== undefined && { body: body instanceof Blob ? body : JSON.stringify(body) }),
     });
   } catch {
     throw new ApiError(0, 'NETWORK', 'Нет связи с сервером. Проверьте подключение.');

@@ -1,8 +1,11 @@
 import { randomUUID } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import request from 'supertest';
 import { inject } from 'vitest';
 import { createApp } from '../src/app.js';
 import type { RateLimits } from '../src/modules/auth/auth.routes.js';
+import { createLocalStorage } from '../src/modules/files/storage.js';
 import { createDb } from '../src/shared/db.js';
 import { loadEnv } from '../src/shared/env.js';
 
@@ -15,7 +18,8 @@ export const setupApp = (options: { rateLimits?: RateLimits; nodeEnv?: string } 
   const databaseUrl = inject('databaseUrl');
   const db = createDb(databaseUrl);
   const env = loadEnv({ DATABASE_URL: databaseUrl, NODE_ENV: options.nodeEnv ?? 'test' });
-  const app = createApp({ db, env, rateLimits: options.rateLimits ?? NO_LIMITS });
+  const storage = createLocalStorage(join(tmpdir(), 'archplanner-test-uploads', randomUUID()));
+  const app = createApp({ db, env, storage, rateLimits: options.rateLimits ?? NO_LIMITS });
   return { app, db };
 };
 

@@ -27,6 +27,9 @@ model Company {
   legalDetails Json?
   createdAt    DateTime        @default(now()) @db.Timestamptz(3)
   members      CompanyMember[]
+  products     Product[]
+  files        FileAsset[]
+  customers    Customer[]
 }
 
 model User {
@@ -67,4 +70,79 @@ model Session {
 
   @@index([memberId])
   @@index([expiresAt])
+}
+
+enum SaleUnit {
+  PACK
+  M2
+}
+
+enum FilePurpose {
+  PRODUCT_IMAGE
+  PRODUCT_TEXTURE
+}
+
+model FileAsset {
+  id              String      @id @default(uuid()) @db.Uuid
+  companyId       String      @db.Uuid
+  storageKey      String      @unique @db.VarChar(200)
+  thumbKey        String      @unique @db.VarChar(200)
+  mimeType        String      @db.VarChar(50)
+  sizeBytes       Int
+  /// SHA-256 сохранённого файла.
+  checksum        String      @db.Char(64)
+  purpose         FilePurpose
+  createdAt       DateTime    @default(now()) @db.Timestamptz(3)
+  company         Company     @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  imageProducts   Product[]   @relation("ProductImage")
+  textureProducts Product[]   @relation("ProductTexture")
+
+  @@index([companyId, purpose])
+}
+
+model Product {
+  id                  String     @id @default(uuid()) @db.Uuid
+  companyId           String     @db.Uuid
+  name                String     @db.VarChar(200)
+  brand               String?    @db.VarChar(100)
+  sku                 String?    @db.VarChar(64)
+  category            String     @db.VarChar(100)
+  description         String?    @db.VarChar(2000)
+  /// Цена в тиынах за единицу продажи.
+  priceMinor          BigInt
+  saleUnit            SaleUnit
+  packAreaM2          Decimal?   @db.Decimal(8, 3)
+  defaultWastePercent Decimal    @db.Decimal(5, 2)
+  imageFileId         String?    @db.Uuid
+  textureFileId       String?    @db.Uuid
+  /// Физический размер фрагмента текстуры в метрах, если известен.
+  textureWidthM       Decimal?   @db.Decimal(6, 3)
+  textureHeightM      Decimal?   @db.Decimal(6, 3)
+  active              Boolean    @default(true)
+  /// name, brand и sku в нижнем регистре: поиск кириллицы не зависит от локали БД.
+  searchText          String     @db.VarChar(400)
+  createdAt           DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime   @updatedAt @db.Timestamptz(3)
+  company             Company    @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  imageFile           FileAsset? @relation("ProductImage", fields: [imageFileId], references: [id], onDelete: Restrict)
+  textureFile         FileAsset? @relation("ProductTexture", fields: [textureFileId], references: [id], onDelete: Restrict)
+
+  @@unique([companyId, sku])
+  @@index([companyId, active, name])
+}
+
+model Customer {
+  id         String    @id @default(uuid()) @db.Uuid
+  companyId  String    @db.Uuid
+  name       String    @db.VarChar(200)
+  phone      String?   @db.VarChar(32)
+  email      String?   @db.VarChar(254)
+  notes      String?   @db.VarChar(2000)
+  searchText String    @db.VarChar(600)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @db.Timestamptz(3)
+  archivedAt DateTime? @db.Timestamptz(3)
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  @@index([companyId, archivedAt, name])
 }
