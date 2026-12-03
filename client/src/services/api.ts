@@ -34,7 +34,7 @@ const fieldsOf = (details: unknown): Record<string, string> =>
 
 export const api = async <T>(
   path: string,
-  options: { method?: 'GET' | 'POST' | 'PATCH'; body?: unknown } = {},
+  options: { method?: 'GET' | 'POST' | 'PATCH' | 'PUT'; body?: unknown } = {},
 ): Promise<T> => {
   const { method = 'GET', body } = options;
   // Blob отправляется как есть (загрузка файла), остальное — как JSON.

@@ -1,10 +1,13 @@
+import { isDeepStrictEqual } from 'node:util';
 import type { z } from 'zod';
-import type { Prisma, Room } from '../../generated/prisma/client.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 import type { Db } from '../../shared/db.js';
 import { AppError } from '../../shared/errors.js';
 import { notFound, parseId } from '../../shared/ids.js';
 import { searchTerm, toSearchText } from '../../shared/validation.js';
 import type { AuthContext } from '../auth/session.js';
+import { toDto as toProductDto } from '../products/products.service.js';
+import { type Design, type saveDesignSchema, storedDesign, wallColorOf } from './design.js';
 import type {
   createProjectSchema,
   createRoomSchema,
@@ -38,14 +41,42 @@ const toProject = (p: ProjectRow) => ({
   archivedAt: p.archivedAt,
 });
 
-const toRoom = (r: Room) => ({
+const withMaterials = {
+  materials: { where: { surfaceType: 'FLOOR' }, include: { product: true } },
+} satisfies Prisma.RoomInclude;
+
+type RoomRow = Prisma.RoomGetPayload<{ include: typeof withMaterials }>;
+
+const meters = (value: { toString(): string }) => Number(value.toString());
+
+/** designJson собирается из колонок и таблиц: у каждого значения один источник истины. */
+const toDesign = (r: RoomRow): Design => {
+  const floor = r.materials[0];
+  return {
+    schemaVersion: 1,
+    units: 'm',
+    room: { length: meters(r.lengthM), width: meters(r.widthM), height: meters(r.heightM) },
+    floor: floor
+      ? {
+          productId: floor.productId,
+          textureScale: [meters(floor.textureScaleX), meters(floor.textureScaleY)],
+          rotationDeg: floor.rotationDeg,
+        }
+      : null,
+    walls: { color: wallColorOf(r.designJson) },
+  };
+};
+
+const toRoom = (r: RoomRow) => ({
   id: r.id,
   projectId: r.projectId,
   name: r.name,
-  lengthM: Number(r.lengthM.toString()),
-  widthM: Number(r.widthM.toString()),
-  heightM: Number(r.heightM.toString()),
-  designJson: r.designJson,
+  lengthM: meters(r.lengthM),
+  widthM: meters(r.widthM),
+  heightM: meters(r.heightM),
+  designJson: toDesign(r),
+  // Товар отдаётся и после архивации: сохранённая комната должна выглядеть как раньше.
+  floorProduct: r.materials[0] ? toProductDto(r.materials[0].product) : null,
   version: r.version,
   updatedAt: r.updatedAt,
 });
@@ -115,6 +146,7 @@ export const projectsService = (db: Db, auth: AuthContext) => {
       const project = await find(db, rawId);
       const rooms = await db.room.findMany({
         where: { projectId: project.id, project: { companyId } },
+        include: withMaterials,
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       });
       return { project: toProject(project), rooms: rooms.map(toRoom) };
@@ -172,10 +204,78 @@ export const projectsService = (db: Db, auth: AuthContext) => {
         const project = await find(tx, rawProjectId);
         if (project.archivedAt) throw projectArchived();
         const room = await tx.room.create({
-          data: { ...input, projectId: project.id, designJson: { schemaVersion: 1, units: 'm' } },
+          data: { ...input, projectId: project.id, designJson: storedDesign() },
+          include: withMaterials,
         });
         await tx.project.update({ where: { id: project.id }, data: { updatedAt: new Date() } });
         return toRoom(room);
+      });
+    },
+
+    /**
+     * Атомарно сохраняет геометрию, материал пола и настройки сцены. Повтор уже сохранённого
+     * состояния (например, после обрыва связи) ничего не меняет и не считается конфликтом.
+     */
+    async saveDesign(rawId: unknown, input: z.infer<typeof saveDesignSchema>) {
+      const id = parseId(rawId, noRoom);
+      return db.$transaction(async (tx) => {
+        const scope = { id, project: { companyId } };
+        const room = await tx.room.findFirst({
+          where: scope,
+          include: { ...withMaterials, project: true },
+        });
+        if (!room) throw notFound(noRoom);
+        if (room.project.archivedAt) throw projectArchived();
+
+        const design = input.designJson;
+        const name = input.name ?? room.name;
+        const current = toDesign(room);
+        if (name === room.name && isDeepStrictEqual(current, design)) return toRoom(room);
+
+        const { floor } = design;
+        // Архивный товар можно оставить на полу, но нельзя выбрать заново.
+        if (floor && floor.productId !== current.floor?.productId) {
+          const product = await tx.product.findFirst({
+            where: { id: floor.productId, companyId, active: true },
+          });
+          if (!product) {
+            throw ruleViolation('INVALID_PRODUCT', 'Товар не найден или в архиве', 'floor');
+          }
+        }
+
+        const { count } = await tx.room.updateMany({
+          where: { ...scope, version: input.version },
+          data: {
+            version: { increment: 1 },
+            name,
+            lengthM: design.room.length,
+            widthM: design.room.width,
+            heightM: design.room.height,
+            designJson: storedDesign(design.walls.color),
+          },
+        });
+        if (count !== 1) {
+          throw versionConflict((await tx.room.findFirstOrThrow({ where: scope })).version);
+        }
+
+        const key = { roomId: id, surfaceType: 'FLOOR' as const };
+        if (floor) {
+          const values = {
+            productId: floor.productId,
+            textureScaleX: floor.textureScale[0],
+            textureScaleY: floor.textureScale[1],
+            rotationDeg: floor.rotationDeg,
+          };
+          await tx.materialAssignment.upsert({
+            where: { roomId_surfaceType: key },
+            create: { ...key, ...values },
+            update: values,
+          });
+        } else {
+          await tx.materialAssignment.deleteMany({ where: key });
+        }
+        await tx.project.update({ where: { id: room.projectId }, data: { updatedAt: new Date() } });
+        return toRoom(await tx.room.findFirstOrThrow({ where: scope, include: withMaterials }));
       });
     },
 
@@ -197,7 +297,7 @@ export const projectsService = (db: Db, auth: AuthContext) => {
             ...(heightM !== undefined && { heightM }),
           },
         });
-        const fresh = await tx.room.findFirstOrThrow({ where: scope });
+        const fresh = await tx.room.findFirstOrThrow({ where: scope, include: withMaterials });
         if (count !== 1) throw versionConflict(fresh.version);
         await tx.project.update({ where: { id: room.projectId }, data: { updatedAt: new Date() } });
         return toRoom(fresh);

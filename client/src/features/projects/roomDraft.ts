@@ -1,5 +1,4 @@
 import { parseDimension, roomSchema } from '../../shared/room';
-import type { Room } from './model';
 
 export interface RoomDraft {
   name: string;
@@ -7,31 +6,6 @@ export interface RoomDraft {
   width: string;
   height: string;
 }
-
-const text = (value: number) => String(value).replace('.', ',');
-
-export const toDraft = (room: Room | null): RoomDraft =>
-  room
-    ? {
-        name: room.name,
-        length: text(room.lengthM),
-        width: text(room.widthM),
-        height: text(room.heightM),
-      }
-    : { name: 'Комната', length: '', width: '', height: '' };
-
-/** Сравнивает по значениям: «5,0» и «5» — не изменение. */
-export const isDirty = (draft: RoomDraft, saved: Room | null): boolean => {
-  const base = toDraft(saved);
-  return (
-    draft.name.trim() !== base.name ||
-    (['length', 'width', 'height'] as const).some((key) => {
-      const a = parseDimension(draft[key]);
-      const b = parseDimension(base[key]);
-      return Number.isNaN(a) || Number.isNaN(b) ? draft[key] !== base[key] : a !== b;
-    })
-  );
-};
 
 export const checkDraft = (draft: RoomDraft) => {
   const size = roomSchema.safeParse({

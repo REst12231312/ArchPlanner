@@ -44,6 +44,7 @@ const client = (app: App, res: request.Response) => {
     get: (path: string) => request(app).get(`/api/v1${path}`).set('Cookie', cookie),
     post: (path: string) => sign(request(app).post(`/api/v1${path}`)),
     patch: (path: string) => sign(request(app).patch(`/api/v1${path}`)),
+    put: (path: string) => sign(request(app).put(`/api/v1${path}`)),
   };
 };
 

@@ -15,7 +15,6 @@ export const AppShell = () => {
     ['/customers', 'Клиенты'],
     ['/catalog', 'Каталог'],
     ...(manageableRoles(role).length > 0 ? [['/team', 'Сотрудники']] : []),
-    ['/studio-demo', '3D-демо'],
   ] as [string, string][];
 
   return (

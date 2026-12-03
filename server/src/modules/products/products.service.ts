@@ -13,7 +13,7 @@ const missing = 'Товар не найден';
 const number = (value: { toString(): string } | null) =>
   value === null ? null : Number(value.toString());
 
-const toDto = (p: Product) => ({
+export const toDto = (p: Product) => ({
   id: p.id,
   name: p.name,
   brand: p.brand,

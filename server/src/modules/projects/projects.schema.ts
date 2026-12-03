@@ -11,7 +11,7 @@ export const ROOM_LIMITS = {
   height: { min: 1.5, max: 8 },
 } as const;
 
-const dimension = ({ min, max }: { min: number; max: number }) =>
+export const dimension = ({ min, max }: { min: number; max: number }) =>
   z
     .number()
     .min(min, `Минимум ${min} м`)

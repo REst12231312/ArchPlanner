@@ -2,6 +2,7 @@ import { Router, type RequestHandler } from 'express';
 import { getAuth, requireAuth, requirePermission } from '../../middleware/auth.js';
 import type { Db } from '../../shared/db.js';
 import type { Sessions } from '../auth/session.js';
+import { saveDesignSchema } from './design.js';
 import {
   createProjectSchema,
   createRoomSchema,
@@ -37,6 +38,11 @@ export const projectsRouter = (db: Db, sessions: Sessions) => {
     const input = createRoomSchema.parse(req.body);
     const room = await projectsService(db, getAuth(req)).createRoom(req.params.id, input);
     res.status(201).json({ room });
+  });
+
+  router.put('/rooms/:id/design', ...manage, async (req, res) => {
+    const input = saveDesignSchema.parse(req.body);
+    res.json({ room: await projectsService(db, getAuth(req)).saveDesign(req.params.id, input) });
   });
 
   router.patch('/rooms/:id', ...manage, async (req, res) => {

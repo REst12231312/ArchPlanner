@@ -33,6 +33,7 @@
 | PATCH /projects/:id      | вход (2)         | version, name, status, ownerUserId, archived     | 200 project                        |
 | POST /projects/:id/rooms | вход             | name, lengthM, widthM, heightM                   | 201 room                           |
 | PATCH /rooms/:id         | вход             | version, name, lengthM, widthM, heightM          | 200 room                           |
+| PUT /rooms/:id/design    | вход             | version, name, designJson                        | 200 room                           |
 
 (1) Администратор управляет только менеджерами. Никто не изменяет владельца и самого себя.
 
@@ -40,17 +41,35 @@
 
 ## Коды ошибок
 
-| HTTP | Коды                                                                                                             |
-| ---- | ---------------------------------------------------------------------------------------------------------------- |
-| 400  | VALIDATION_ERROR, BAD_REQUEST                                                                                    |
-| 401  | UNAUTHORIZED, INVALID_CREDENTIALS                                                                                |
-| 403  | FORBIDDEN, CSRF_ORIGIN, CSRF_TOKEN                                                                               |
-| 404  | NOT_FOUND (в том числе чужой объект)                                                                             |
-| 409  | EMAIL_TAKEN, SKU_TAKEN, CONFLICT, VERSION_CONFLICT                                                               |
-| 413  | PAYLOAD_TOO_LARGE                                                                                                |
-| 422  | PACK_AREA_REQUIRED, TEXTURE_SIZE, INVALID_FILE, INVALID_IMAGE, INVALID_CUSTOMER, INVALID_OWNER, PROJECT_ARCHIVED |
-| 429  | RATE_LIMITED                                                                                                     |
-| 500  | INTERNAL_ERROR                                                                                                   |
+| HTTP | Коды                                                                                                                              |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 400  | VALIDATION_ERROR, BAD_REQUEST                                                                                                     |
+| 401  | UNAUTHORIZED, INVALID_CREDENTIALS                                                                                                 |
+| 403  | FORBIDDEN, CSRF_ORIGIN, CSRF_TOKEN                                                                                                |
+| 404  | NOT_FOUND (в том числе чужой объект)                                                                                              |
+| 409  | EMAIL_TAKEN, SKU_TAKEN, CONFLICT, VERSION_CONFLICT                                                                                |
+| 413  | PAYLOAD_TOO_LARGE                                                                                                                 |
+| 422  | PACK_AREA_REQUIRED, TEXTURE_SIZE, INVALID_FILE, INVALID_IMAGE, INVALID_CUSTOMER, INVALID_OWNER, PROJECT_ARCHIVED, INVALID_PRODUCT |
+| 429  | RATE_LIMITED                                                                                                                      |
+| 500  | INTERNAL_ERROR                                                                                                                    |
+
+## designJson
+
+`PUT /rooms/:id/design` принимает ровно такую структуру; неизвестные поля отклоняются.
+
+```json
+{
+  "schemaVersion": 1,
+  "units": "m",
+  "room": { "length": 5, "width": 4, "height": 2.7 },
+  "floor": { "productId": "uuid", "textureScale": [1, 1], "rotationDeg": 0 },
+  "walls": { "color": "#f2f0ea" }
+}
+```
+
+`floor` может быть `null`; масштаб 0,25–4, поворот — целое 0–359. Повтор уже сохранённого состояния
+возвращает 200 без новой версии. В ответе комнаты есть `floorProduct` — товар на полу, в том числе
+архивный.
 
 ## Запланировано
 

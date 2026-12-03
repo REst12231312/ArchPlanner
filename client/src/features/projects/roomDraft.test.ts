@@ -1,31 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { checkDraft, isDirty, toDraft } from './roomDraft';
+import { checkDraft } from './roomDraft';
 
-const room = {
-  id: 'r',
-  projectId: 'p',
-  name: 'Гостиная',
-  lengthM: 5,
-  widthM: 4,
-  heightM: 2.7,
-  version: 1,
-};
+const draft = { name: 'Гостиная', length: '5', width: '4', height: '2,7' };
 
 describe('черновик комнаты', () => {
-  it('сохранённая комната не считается изменённой', () => {
-    expect(isDirty(toDraft(room), room)).toBe(false);
-    expect(isDirty({ ...toDraft(room), length: '5,000' }, room)).toBe(false);
-  });
-
-  it.each([{ length: '6' }, { height: '' }, { name: 'Кухня' }])(
-    'замечает изменение %o',
-    (patch) => {
-      expect(isDirty({ ...toDraft(room), ...patch }, room)).toBe(true);
-    },
-  );
-
   it('переводит ввод в формат API', () => {
-    expect(checkDraft(toDraft(room))).toEqual({
+    expect(checkDraft(draft)).toEqual({
       ok: true,
       body: { name: 'Гостиная', lengthM: 5, widthM: 4, heightM: 2.7 },
     });
@@ -38,6 +18,6 @@ describe('черновик комнаты', () => {
     { length: '5,0001' },
     { name: ' ' },
   ])('отклоняет %o', (patch) => {
-    expect(checkDraft({ ...toDraft(room), ...patch }).ok).toBe(false);
+    expect(checkDraft({ ...draft, ...patch }).ok).toBe(false);
   });
 });

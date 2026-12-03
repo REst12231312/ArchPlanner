@@ -5,8 +5,9 @@ import { useResource } from '../../components/useResource';
 import { api, errorMessage } from '../../services/api';
 import { manageableRoles } from '../../shared/roles';
 import { useProfile } from '../auth/context';
-import { STATUSES, type Project, type ProjectDetails } from './model';
-import { RoomEditor } from './RoomEditor';
+import { STATUSES, type Project, type ProjectDetails, type Room } from './model';
+import { FloorPlan } from './FloorPlan';
+import { NewRoomForm } from './NewRoomForm';
 
 interface Assignee {
   id: string;
@@ -39,6 +40,9 @@ const OwnerSelect = (props: { project: Project; disabled: boolean; onChange: Cha
     </select>
   );
 };
+
+const roomSize = (room: Room) =>
+  `${[room.lengthM, room.widthM, room.heightM].map((v) => v.toLocaleString('ru-KZ')).join(' × ')} м`;
 
 export const ProjectPage = () => {
   const { id = '' } = useParams();
@@ -130,16 +134,26 @@ export const ProjectPage = () => {
             </button>
           </p>
 
-          {archived && resource.data.rooms.length === 0 ? (
+          {resource.data.rooms[0] ? (
+            <section className="planbox">
+              <h2>
+                {resource.data.rooms[0].name}: {roomSize(resource.data.rooms[0])}
+              </h2>
+              <p>
+                <Link className="action" to={`/projects/${project.id}/studio`}>
+                  Открыть Room Studio
+                </Link>
+              </p>
+              <FloorPlan
+                length={resource.data.rooms[0].lengthM}
+                width={resource.data.rooms[0].widthM}
+              />
+            </section>
+          ) : archived ? (
             <p className="empty">В этом проекте нет комнаты.</p>
           ) : (
             // MVP: одна комната в интерфейсе, хотя модель данных допускает несколько.
-            <RoomEditor
-              key={project.id}
-              projectId={project.id}
-              initial={resource.data.rooms[0] ?? null}
-              readOnly={archived}
-            />
+            <NewRoomForm projectId={project.id} />
           )}
           <section className="empty">
             <h2>Сметы и предложения</h2>

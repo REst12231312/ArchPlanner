@@ -29,8 +29,30 @@ export const buildWalls = ({ length, width, height }: RoomSize): Wall[] => [
   },
 ];
 
-/** Сколько раз повторить текстуру, чтобы её физический размер совпал с метрами сцены. */
-export const textureRepeat = (
-  room: Pick<RoomSize, 'length' | 'width'>,
+/** Если у товара нет физического размера текстуры, считаем фрагмент такой ширины. */
+export const FALLBACK_TILE_WIDTH_M = 1.2;
+
+export const tileSize = (
+  meta: { textureWidthM: number | null; textureHeightM: number | null },
+  image: { width: number; height: number },
+) =>
+  meta.textureWidthM && meta.textureHeightM
+    ? { widthM: meta.textureWidthM, heightM: meta.textureHeightM, exact: true }
+    : {
+        widthM: FALLBACK_TILE_WIDTH_M,
+        heightM: (FALLBACK_TILE_WIDTH_M * image.height) / image.width,
+        exact: false,
+      };
+
+/**
+ * UV пола задаются в метрах, поэтому поворот не искажает рисунок в непрямоквадратной комнате,
+ * а repeat переводит метры в количество фрагментов.
+ */
+export const textureTransform = (
   tile: { widthM: number; heightM: number },
-): [number, number] => [room.length / tile.widthM, room.width / tile.heightM];
+  scale: [number, number],
+  rotationDeg: number,
+) => ({
+  repeat: [1 / (tile.widthM * scale[0]), 1 / (tile.heightM * scale[1])] as [number, number],
+  rotation: (rotationDeg * Math.PI) / 180,
+});
