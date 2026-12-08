@@ -472,3 +472,10 @@ aside .total strong {
   width: 100%;
   text-align: left;
 }
+.onboarding {
+  max-width: 520px;
+  margin-bottom: 16px;
+}
+.onboarding li {
+  margin-bottom: 4px;
+}

@@ -2,10 +2,9 @@
 
 B2B SaaS для магазинов напольных покрытий: комната → покрытие → расчёт → PDF-предложение.
 
-**Текущее состояние:** Sprint 5. Компании, роли, каталог, клиенты, проекты, Room Studio и сметы
-со снимками цен. Коммерческих предложений и PDF ещё нет. Правила расчёта временные и магазином не
-подтверждены (ADR-012). Запуск в production пока невозможен: не реализовано S3-совместимое
-хранилище файлов.
+**Текущее состояние:** Sprint 7 (техническая часть). Основной сценарий покрыт E2E-тестами,
+проект подготовлен к деплою, но не развёрнут ([инструкция](docs/deployment.md)). Правила расчёта и
+шаблон PDF временные и магазином не подтверждены (ADR-012, ADR-013). Пилот не проводился.
 
 ## Требования
 
@@ -23,6 +22,8 @@ npm run dev:server   # терминал 2: API http://localhost:4000/api/v1/heal
 npm run dev:client   # терминал 3: UI  http://localhost:5173
 ```
 
+Забыли пароль локального аккаунта: `npm run reset-password -w server -- email`.
+
 Свой PostgreSQL: укажите `DATABASE_URL` в `.env` и пропустите `npm run db`.
 
 `npm test` сам поднимает временную БД. Чтобы использовать отдельную свою, задайте
@@ -35,6 +36,7 @@ npm run dev:client   # терминал 3: UI  http://localhost:5173
 | `npm run lint`      | ESLint + проверка форматирования      |
 | `npm run typecheck` | TypeScript strict для client и server |
 | `npm test`          | Vitest                                |
+| `npm run test:e2e`  | Сборка и E2E в установленном Edge     |
 | `npm run build`     | Сборка client и server                |
 | `npm run check`     | Всё перечисленное подряд (как в CI)   |
 | `npm run format`    | Автоформатирование                    |
@@ -46,7 +48,7 @@ client/src/{app,pages,features,components,shared,services}
 server/src/{modules,middleware,shared}
 server/prisma/            схема БД и миграции
 docs/                     требования, решения, API, модель данных, процесс
-tests/e2e/                E2E — Sprint 7
+tests/e2e/                E2E основного пути (Playwright)
 ```
 
 ## Документы
@@ -56,4 +58,5 @@ tests/e2e/                E2E — Sprint 7
 - [API](docs/api.md)
 - [Модель данных](docs/database.md)
 - [Процесс разработки](docs/contributing.md)
+- [Деплой и эксплуатация](docs/deployment.md)
 - [Discovery: интервью и пилот](docs/discovery.md)

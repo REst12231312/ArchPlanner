@@ -1,5 +1,5 @@
 import { Suspense, useState } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet } from 'react-router';
 import { useAuth, useProfile } from '../features/auth/context';
 import { errorMessage } from '../services/api';
 import { manageableRoles, ROLE_LABELS } from '../shared/roles';
@@ -15,6 +15,7 @@ export const AppShell = () => {
     ['/customers', 'Клиенты'],
     ['/catalog', 'Каталог'],
     ...(manageableRoles(role).length > 0 ? [['/team', 'Сотрудники']] : []),
+    ...(role === 'owner' ? [['/settings', 'Реквизиты']] : []),
   ] as [string, string][];
 
   return (
@@ -25,6 +26,7 @@ export const AppShell = () => {
         <span>
           {user.fullName} · {ROLE_LABELS[role]}
         </span>
+        <Link to="/password">Пароль</Link>
         <button type="button" onClick={() => signOut().catch((e) => setFailure(errorMessage(e)))}>
           Выйти
         </button>

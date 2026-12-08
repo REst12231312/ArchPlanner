@@ -34,9 +34,10 @@ const Studio = ({ project, room }: { project: Project; room: StudioRoom }) => {
   const navigate = useNavigate();
 
   // Смета считается по серверной версии комнаты, поэтому сначала сохраняем.
-  const openEstimate = async () => {
-    if (readOnly || (await studio.saveNow())) await navigate(`/projects/${project.id}/estimate`);
+  const openAfterSave = async (screen: 'estimate' | 'quote') => {
+    if (readOnly || (await studio.saveNow())) await navigate(`/projects/${project.id}/${screen}`);
   };
+  const cannotLeave = studio.draft !== null || studio.invalid || studio.state === 'conflict';
 
   const { product, snapshot } = studio;
   const estimateRequest =
@@ -65,14 +66,10 @@ const Studio = ({ project, room }: { project: Project; room: StudioRoom }) => {
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          disabled={studio.draft !== null || studio.invalid || studio.state === 'conflict'}
-          onClick={() => void openEstimate()}
-        >
+        <button type="button" disabled={cannotLeave} onClick={() => void openAfterSave('estimate')}>
           Смета
         </button>
-        <button type="button" disabled title="Появится в Спринте 6">
+        <button type="button" disabled={cannotLeave} onClick={() => void openAfterSave('quote')}>
           Создать PDF
         </button>
       </div>

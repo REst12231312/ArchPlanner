@@ -5,7 +5,11 @@ import type { AuthContext } from '../auth/session.js';
 import { processImage } from './image.js';
 import type { Storage } from './storage.js';
 
-export const PURPOSES = { image: 'PRODUCT_IMAGE', texture: 'PRODUCT_TEXTURE' } as const;
+export const PURPOSES = {
+  image: 'PRODUCT_IMAGE',
+  texture: 'PRODUCT_TEXTURE',
+  logo: 'COMPANY_LOGO',
+} as const;
 
 export const fileLinks = (id: string) => ({
   id,
@@ -47,9 +51,13 @@ export const filesService = (db: Db, storage: Storage, auth: AuthContext) => {
 
     async read(rawId: unknown, variant: 'original' | 'thumb') {
       const id = parseId(rawId, missing);
-      const file = await db.fileAsset.findFirst({ where: { id, companyId } });
+      const file = await db.fileAsset.findFirst({
+        where: { id, companyId, purpose: { in: Object.values(PURPOSES) } },
+      });
       if (!file) throw notFound(missing);
-      const data = await storage.get(variant === 'thumb' ? file.thumbKey : file.storageKey);
+      const data = await storage.get(
+        variant === 'thumb' ? (file.thumbKey ?? file.storageKey) : file.storageKey,
+      );
       return { data, mimeType: file.mimeType };
     },
   };

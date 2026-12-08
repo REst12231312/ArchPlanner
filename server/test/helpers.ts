@@ -11,13 +11,16 @@ import { loadEnv } from '../src/shared/env.js';
 
 export const ORIGIN = 'http://localhost:5173';
 export const PASSWORD = 'correct-horse-battery';
+export const TEMPORARY_PASSWORD = 'temporary-password-1';
 
 const NO_LIMITS: RateLimits = { loginPerIp: 1000, loginPerEmail: 1000, registerPerIp: 1000 };
 
-export const setupApp = (options: { rateLimits?: RateLimits; nodeEnv?: string } = {}) => {
+export const setupApp = (options: { rateLimits?: RateLimits; production?: boolean } = {}) => {
   const databaseUrl = inject('databaseUrl');
   const db = createDb(databaseUrl);
-  const env = loadEnv({ DATABASE_URL: databaseUrl, NODE_ENV: options.nodeEnv ?? 'test' });
+  const base = loadEnv({ DATABASE_URL: databaseUrl, NODE_ENV: 'test' });
+  // Режим production проверяется только по поведению приложения; origin остаётся тестовым.
+  const env = options.production ? { ...base, NODE_ENV: 'production' as const } : base;
   const storage = createLocalStorage(join(tmpdir(), 'archplanner-test-uploads', randomUUID()));
   const app = createApp({ db, env, storage, rateLimits: options.rateLimits ?? NO_LIMITS });
   return { app, db };
@@ -60,12 +63,13 @@ export const registerCompany = async (app: App, companyName = 'Тестовый 
   return { ...client(app, res), email };
 };
 
-export const loginAs = async (app: App, email: string) => {
-  const res = await post(app, '/auth/login').send({ email, password: PASSWORD });
+export const loginAs = async (app: App, email: string, password = PASSWORD) => {
+  const res = await post(app, '/auth/login').send({ email, password });
   if (res.status !== 200) throw new Error(`login: ${res.status}`);
   return client(app, res);
 };
 
+/** Создаёт сотрудника и сразу меняет временный пароль: дальше он входит с PASSWORD. */
 export const addMember = async (
   app: App,
   actor: Awaited<ReturnType<typeof registerCompany>>,
@@ -74,7 +78,12 @@ export const addMember = async (
   const email = uniqueEmail();
   const res = await actor
     .post('/members')
-    .send({ fullName: 'Сотрудник', email, password: PASSWORD, role });
+    .send({ fullName: 'Сотрудник', email, password: TEMPORARY_PASSWORD, role });
   if (res.status !== 201) throw new Error(`addMember: ${res.status}`);
+  const first = await loginAs(app, email, TEMPORARY_PASSWORD);
+  const changed = await first
+    .post('/auth/change-password')
+    .send({ currentPassword: TEMPORARY_PASSWORD, newPassword: PASSWORD });
+  if (changed.status !== 204) throw new Error(`activate: ${changed.status}`);
   return { id: res.body.member.id as string, email, session: () => loginAs(app, email) };
 };

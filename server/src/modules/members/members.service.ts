@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Prisma } from '../../generated/prisma/client.js';
+import { logActivity } from '../../shared/activity.js';
 import { isUniqueViolation, type Db } from '../../shared/db.js';
 import { AppError } from '../../shared/errors.js';
 import { emailSchema, nameSchema, newPasswordSchema } from '../../shared/validation.js';
@@ -23,6 +24,8 @@ export const updateMemberSchema = z
     status: z.enum(['active', 'disabled']).optional(),
   })
   .refine((v) => v.role !== undefined || v.status !== undefined, 'Нечего изменять');
+
+export const resetPasswordSchema = z.strictObject({ password: newPasswordSchema });
 
 const withUser = { user: true } satisfies Prisma.CompanyMemberInclude;
 
@@ -70,7 +73,14 @@ export const membersService = (db: Db, auth: AuthContext) => {
           data: {
             role: toDbRole(input.role),
             company: { connect: { id: companyId } },
-            user: { create: { email: input.email, fullName: input.fullName, passwordHash } },
+            user: {
+              create: {
+                email: input.email,
+                fullName: input.fullName,
+                passwordHash,
+                mustChangePassword: true,
+              },
+            },
           },
           include: withUser,
         });
@@ -79,6 +89,29 @@ export const membersService = (db: Db, auth: AuthContext) => {
         if (isUniqueViolation(error)) throw emailTaken();
         throw error;
       }
+    },
+
+    /** Назначает временный пароль: сотрудник сменит его при следующем входе. */
+    async resetPassword(memberId: string, password: string) {
+      if (!z.uuid().safeParse(memberId).success) throw notFound();
+      const target = await db.companyMember.findFirst({ where: { id: memberId, companyId } });
+      if (!target) throw notFound();
+      if (target.id === auth.memberId || !canManageRole(auth.role, toRole(target.role))) {
+        throw forbidden();
+      }
+      const passwordHash = await hashPassword(password);
+      await db.$transaction(async (tx) => {
+        await tx.user.update({
+          where: { id: target.userId },
+          data: { passwordHash, mustChangePassword: true },
+        });
+        await tx.session.deleteMany({ where: { member: { userId: target.userId } } });
+        await logActivity(tx, auth, {
+          entityType: 'member',
+          entityId: target.id,
+          action: 'member.password_reset',
+        });
+      });
     },
 
     async update(memberId: string, input: z.infer<typeof updateMemberSchema>) {

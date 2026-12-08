@@ -9,3 +9,5 @@ uploads/
 .claude/settings.local.json
 .pgdata/
 server/src/generated/
+test-results/
+playwright-report/

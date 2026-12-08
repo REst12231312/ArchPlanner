@@ -30,3 +30,7 @@ jobs:
       # Включает обязательные integration-тесты auth, RBAC и tenant isolation (S1-11).
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+        env:
+          E2E_DATABASE_URL: postgresql://ci:ci_only@localhost:5432/archplanner_test

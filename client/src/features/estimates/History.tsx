@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { LoadState, Pagination, type PageInfo } from '../../components/states';
 import { useResource } from '../../components/useResource';
 import { formatMoney } from '../../shared/money';
@@ -32,7 +33,16 @@ export const EstimateHistory = ({ projectId, version }: { projectId: string; ver
               {new Date(estimate.createdAt).toLocaleString('ru-KZ')} · {estimate.createdByName} ·{' '}
               <strong>{formatMoney(estimate.totalMinor)}</strong>
             </button>
-            {open && <Breakdown calculation={estimate} />}
+            {open && (
+              <>
+                <Breakdown calculation={estimate} />
+                <p>
+                  <Link to={`/projects/${projectId}/quote?estimate=${estimate.id}`}>
+                    Создать предложение по этой смете
+                  </Link>
+                </p>
+              </>
+            )}
           </div>
         );
       })}

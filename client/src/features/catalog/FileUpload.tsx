@@ -7,7 +7,7 @@ const MAX_BYTES = 8 * 1024 * 1024;
 
 export const FileUpload = (props: {
   label: string;
-  purpose: 'image' | 'texture';
+  purpose: 'image' | 'texture' | 'logo';
   value: FileLinks | null;
   onChange: (file: FileLinks | null) => void;
   onBusy: (busy: boolean) => void;

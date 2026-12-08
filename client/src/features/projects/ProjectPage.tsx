@@ -6,6 +6,7 @@ import { api, errorMessage } from '../../services/api';
 import { manageableRoles } from '../../shared/roles';
 import { useProfile } from '../auth/context';
 import { EstimateHistory } from '../estimates/History';
+import { QuoteList } from '../quotes/QuoteList';
 import { STATUSES, type Project, type ProjectDetails, type Room } from './model';
 import { FloorPlan } from './FloorPlan';
 import { NewRoomForm } from './NewRoomForm';
@@ -164,7 +165,7 @@ export const ProjectPage = () => {
             </p>
           )}
           <EstimateHistory projectId={project.id} version={0} />
-          <p className="hint">Коммерческое предложение и PDF появятся в Спринте 6.</p>
+          <QuoteList projectId={project.id} version={0} />
         </>
       )}
     </div>

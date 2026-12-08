@@ -3,12 +3,13 @@ import { z } from 'zod';
 import { getAuth, requireAuth, requirePermission } from '../../middleware/auth.js';
 import type { Db } from '../../shared/db.js';
 import { AppError } from '../../shared/errors.js';
+import { can } from '../auth/rbac.js';
 import type { Sessions } from '../auth/session.js';
 import { filesService } from './files.service.js';
 import { ACCEPTED_TYPES, MAX_UPLOAD_BYTES } from './image.js';
 import type { Storage } from './storage.js';
 
-const uploadQuery = z.object({ purpose: z.enum(['image', 'texture']) });
+const uploadQuery = z.object({ purpose: z.enum(['image', 'texture', 'logo']) });
 const readQuery = z.object({ variant: z.enum(['original', 'thumb']).default('original') });
 
 export const filesRouter = (db: Db, sessions: Sessions, storage: Storage) => {
@@ -24,6 +25,10 @@ export const filesRouter = (db: Db, sessions: Sessions, storage: Storage) => {
 
   router.post('/files', ...upload, async (req, res) => {
     const { purpose } = uploadQuery.parse(req.query);
+    // Логотип — настройка компании, его меняет только владелец.
+    if (purpose === 'logo' && !can(getAuth(req).role, 'company:manage')) {
+      throw new AppError(403, 'FORBIDDEN', 'Недостаточно прав');
+    }
     if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
       throw new AppError(422, 'INVALID_IMAGE', 'Нужно изображение JPEG, PNG или WebP');
     }

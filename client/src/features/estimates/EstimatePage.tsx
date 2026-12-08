@@ -24,6 +24,7 @@ const Calculator = (props: {
   );
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const [savedId, setSavedId] = useState('');
   const [failure, setFailure] = useState('');
   const wastePercent = parseWaste(waste);
 
@@ -52,6 +53,7 @@ const Calculator = (props: {
         body: request,
       });
       setNotice(`Смета № ${estimate.version} сохранена`);
+      setSavedId(estimate.id);
       props.onSaved();
     } catch (error) {
       setFailure(errorMessage(error));
@@ -81,7 +83,10 @@ const Calculator = (props: {
       <LoadState {...preview} />
       {preview.data && <Breakdown calculation={preview.data} />}
       <p className="success" role="status">
-        {notice}
+        {notice}{' '}
+        {notice && (
+          <Link to={`/projects/${project.id}/quote?estimate=${savedId}`}>Создать предложение</Link>
+        )}
       </p>
       {failure && (
         <p className="alert" role="alert">

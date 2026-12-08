@@ -31,18 +31,25 @@ model Company {
   files        FileAsset[]
   customers    Customer[]
   projects     Project[]
+  logoFileId   String?         @db.Uuid
+  logo         FileAsset?      @relation("CompanyLogo", fields: [logoFileId], references: [id], onDelete: Restrict)
+  quotes       Quote[]
+  activity     ActivityLog[]
 }
 
 model User {
-  id           String          @id @default(uuid()) @db.Uuid
+  id                 String          @id @default(uuid()) @db.Uuid
   /// Хранится в нижнем регистре: уникальность без учёта регистра.
-  email        String          @unique @db.VarChar(254)
-  passwordHash String
-  fullName     String          @db.VarChar(200)
-  status       Status          @default(ACTIVE)
-  createdAt    DateTime        @default(now()) @db.Timestamptz(3)
-  memberships  CompanyMember[]
-  estimates    Estimate[]
+  email              String          @unique @db.VarChar(254)
+  passwordHash       String
+  fullName           String          @db.VarChar(200)
+  /// Пароль задан другим человеком: до смены доступ к данным закрыт.
+  mustChangePassword Boolean         @default(false)
+  status             Status          @default(ACTIVE)
+  createdAt          DateTime        @default(now()) @db.Timestamptz(3)
+  memberships        CompanyMember[]
+  estimates          Estimate[]
+  quotes             Quote[]
 }
 
 model CompanyMember {
@@ -83,13 +90,15 @@ enum SaleUnit {
 enum FilePurpose {
   PRODUCT_IMAGE
   PRODUCT_TEXTURE
+  COMPANY_LOGO
+  QUOTE_PDF
 }
 
 model FileAsset {
   id              String      @id @default(uuid()) @db.Uuid
   companyId       String      @db.Uuid
   storageKey      String      @unique @db.VarChar(200)
-  thumbKey        String      @unique @db.VarChar(200)
+  thumbKey        String?     @unique @db.VarChar(200)
   mimeType        String      @db.VarChar(50)
   sizeBytes       Int
   /// SHA-256 сохранённого файла.
@@ -99,6 +108,8 @@ model FileAsset {
   company         Company     @relation(fields: [companyId], references: [id], onDelete: Restrict)
   imageProducts   Product[]   @relation("ProductImage")
   textureProducts Product[]   @relation("ProductTexture")
+  logoOf          Company[]   @relation("CompanyLogo")
+  quotePdfs       Quote[]
 
   @@index([companyId, purpose])
 }
@@ -179,6 +190,7 @@ model Project {
   owner       CompanyMember @relation(fields: [companyId, ownerUserId], references: [companyId, userId], onDelete: Restrict)
   rooms       Room[]
   estimates   Estimate[]
+  quotes      Quote[]
 
   @@index([companyId, archivedAt, updatedAt])
   @@index([companyId, status])
@@ -236,6 +248,7 @@ model Estimate {
   room              Room           @relation(fields: [roomId], references: [id], onDelete: Restrict)
   author            User           @relation(fields: [createdBy], references: [id], onDelete: Restrict)
   items             EstimateItem[]
+  quotes            Quote[]
 
   @@unique([roomId, version])
   @@index([projectId, createdAt])
@@ -253,4 +266,68 @@ model EstimateItem {
   estimate            Estimate @relation(fields: [estimateId], references: [id], onDelete: Cascade)
 
   @@index([estimateId])
+}
+
+enum QuoteStatus {
+  ISSUED
+}
+
+/// Коммерческое предложение неизменяемо: всё, что попадает в PDF, лежит в снимках.
+model Quote {
+  id                   String      @id @default(uuid()) @db.Uuid
+  companyId            String      @db.Uuid
+  projectId            String      @db.Uuid
+  estimateId           String      @db.Uuid
+  /// Порядковый номер внутри компании.
+  number               Int
+  status               QuoteStatus @default(ISSUED)
+  currency             String      @db.Char(3)
+  subtotalMinor        BigInt
+  taxMinor             BigInt?
+  totalMinor           BigInt
+  companySnapshotJson  Json
+  customerSnapshotJson Json
+  detailsJson          Json
+  createdBy            String      @db.Uuid
+  createdAt            DateTime    @default(now()) @db.Timestamptz(3)
+  pdfFileId            String?     @db.Uuid
+  company              Company     @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  project              Project     @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  estimate             Estimate    @relation(fields: [estimateId], references: [id], onDelete: Restrict)
+  author               User        @relation(fields: [createdBy], references: [id], onDelete: Restrict)
+  pdfFile              FileAsset?  @relation(fields: [pdfFileId], references: [id], onDelete: Restrict)
+  items                QuoteItem[]
+
+  @@unique([companyId, number])
+  @@index([projectId, createdAt])
+}
+
+model QuoteItem {
+  id                  String   @id @default(uuid()) @db.Uuid
+  quoteId             String   @db.Uuid
+  productSnapshotJson Json
+  quantity            Decimal  @db.Decimal(20, 10)
+  unit                SaleUnit
+  packCount           Int?
+  priceMinor          BigInt
+  lineTotalMinor      BigInt
+  quote               Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+
+  @@index([quoteId])
+}
+
+/// Журнал действий: кто, что и когда сделал. Записи не изменяются.
+model ActivityLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  companyId    String   @db.Uuid
+  userId       String   @db.Uuid
+  entityType   String   @db.VarChar(40)
+  entityId     String   @db.Uuid
+  action       String   @db.VarChar(40)
+  metadataJson Json?
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  company      Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  @@index([companyId, entityType, entityId])
+  @@index([companyId, createdAt])
 }

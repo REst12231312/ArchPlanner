@@ -5,6 +5,7 @@ import { assertCsrfToken } from '../../middleware/csrf.js';
 import type { Db } from '../../shared/db.js';
 import { AppError } from '../../shared/errors.js';
 import { authenticate, loginSchema, register, registerSchema } from './auth.service.js';
+import { changePassword, changePasswordSchema } from './password-change.js';
 import type { AuthContext, Sessions } from './session.js';
 
 export interface RateLimits {
@@ -32,11 +33,12 @@ const limiter = (windowMs: number, limit: number, extra: Partial<Options> = {}) 
     ...extra,
   });
 
-const profile = ({ user, company, role, csrfToken }: AuthContext) => ({
+const profile = ({ user, company, role, csrfToken, mustChangePassword }: AuthContext) => ({
   user,
   company,
   role,
   csrfToken,
+  mustChangePassword,
 });
 
 export const authRouter = (db: Db, sessions: Sessions, limits: RateLimits) => {
@@ -65,6 +67,7 @@ export const authRouter = (db: Db, sessions: Sessions, limits: RateLimits) => {
       company: { id: company.id, name: company.name, currency: company.currency },
       role: member.role.toLowerCase(),
       csrfToken,
+      mustChangePassword: user.mustChangePassword,
     });
   };
 
@@ -85,8 +88,21 @@ export const authRouter = (db: Db, sessions: Sessions, limits: RateLimits) => {
     res.status(204).end();
   });
 
-  router.get('/me', requireAuth(sessions), (req, res) => {
+  const pending = requireAuth(sessions, { allowPendingPassword: true });
+
+  router.get('/me', pending, (req, res) => {
     res.json(profile(getAuth(req)));
+  });
+
+  // Подбор текущего пароля с украденной сессией ограничен так же, как вход.
+  const changeLimit = limiter(minutes(15), limits.loginPerEmail, {
+    skipSuccessfulRequests: true,
+    keyGenerator: (req: Request) => getAuth(req).userId,
+  });
+
+  router.post('/auth/change-password', pending, changeLimit, async (req, res) => {
+    await changePassword(db, getAuth(req), changePasswordSchema.parse(req.body));
+    res.status(204).end();
   });
 
   return router;

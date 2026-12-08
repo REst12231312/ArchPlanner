@@ -27,7 +27,7 @@ describe('регистрация', () => {
 
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({ role: 'owner', company: { currency: 'KZT' } });
-    expect(JSON.stringify(res.body)).not.toMatch(/password|argon/i);
+    expect(JSON.stringify(res.body)).not.toMatch(/passwordHash|"password"|argon/i);
     const cookie = String(res.headers['set-cookie']);
     expect(cookie).toMatch(/HttpOnly/);
     expect(cookie).toMatch(/SameSite=Lax/);
@@ -37,7 +37,7 @@ describe('регистрация', () => {
   });
 
   it('в production cookie имеет Secure и префикс __Host-', async () => {
-    const production = setupApp({ nodeEnv: 'production' });
+    const production = setupApp({ production: true });
     const res = await post(production.app, '/auth/register').send(registration());
     expect(String(res.headers['set-cookie'])).toMatch(/^__Host-ap_session=.*Secure/);
     await production.db.$disconnect();

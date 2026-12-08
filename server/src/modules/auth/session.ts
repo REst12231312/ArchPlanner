@@ -14,6 +14,7 @@ export interface AuthContext {
   userId: string;
   companyId: string;
   role: Role;
+  mustChangePassword: boolean;
   user: { id: string; email: string; fullName: string };
   company: { id: string; name: string; currency: string };
 }
@@ -50,6 +51,7 @@ export const createSessions = (db: Db, env: Env) => {
       userId: member.userId,
       companyId: member.companyId,
       role: toRole(member.role),
+      mustChangePassword: member.user.mustChangePassword,
       user: { id: member.user.id, email: member.user.email, fullName: member.user.fullName },
       company: {
         id: member.company.id,

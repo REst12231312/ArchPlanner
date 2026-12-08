@@ -18,11 +18,14 @@ export const getAuth = (req: Request): AuthContext => {
 };
 
 export const requireAuth =
-  (sessions: Sessions): RequestHandler =>
+  (sessions: Sessions, options: { allowPendingPassword?: boolean } = {}): RequestHandler =>
   async (req, _res, next) => {
     const auth = await sessions.find(req);
     if (!auth) throw unauthorized();
     if (!isSafeMethod(req.method)) assertCsrfToken(req, auth.csrfToken);
+    if (auth.mustChangePassword && !options.allowPendingPassword) {
+      throw new AppError(403, 'PASSWORD_CHANGE_REQUIRED', 'Сначала смените временный пароль');
+    }
     req.auth = auth;
     next();
   };

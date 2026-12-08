@@ -6,6 +6,8 @@ export interface Profile {
   company: { id: string; name: string; currency: string };
   role: Role;
   csrfToken: string;
+  /** Пароль задан другим человеком: сначала его нужно сменить. */
+  mustChangePassword: boolean;
 }
 
 export type AuthState =

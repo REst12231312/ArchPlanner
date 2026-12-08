@@ -4,6 +4,7 @@ import { useResource } from '../components/useResource';
 import { useProfile } from '../features/auth/context';
 import type { Project } from '../features/projects/model';
 import { ProjectTable } from '../features/projects/ProjectTable';
+import { Onboarding } from './Onboarding';
 
 const Projects = ({ title, query, empty }: { title: string; query: string; empty: string }) => {
   const list = useResource<{ items: Project[]; pageInfo: PageInfo }>(`/projects?${query}`);
@@ -30,6 +31,7 @@ export const DashboardPage = () => {
         <Link to="/customers">Клиенты</Link>
         <Link to="/catalog">Каталог</Link>
       </p>
+      <Onboarding />
       <Projects title="Последние проекты" query="limit=5" empty="Проектов пока нет." />
       <Projects
         title="Активные проекты"

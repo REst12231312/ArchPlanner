@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
+import { z } from 'zod';
 import { Field } from '../../components/Field';
 import { useForm } from '../../components/useForm';
 import { api, errorMessage } from '../../services/api';
-import { memberSchema } from '../../shared/forms';
+import { memberSchema, newPassword } from '../../shared/forms';
 import { manageableRoles, ROLE_LABELS, type Role } from '../../shared/roles';
 import { useProfile } from '../auth/context';
 
@@ -19,6 +20,39 @@ interface MemberList {
   pageInfo: { page: number; limit: number; total: number };
 }
 
+const resetSchema = z.object({ password: newPassword });
+
+const ResetPassword = (props: { member: Member; onClose: () => void; onDone: () => void }) => {
+  const form = useForm(resetSchema, async (data) => {
+    await api(`/members/${props.member.id}/password`, { method: 'POST', body: data });
+    props.onDone();
+  });
+  return (
+    <form className="card" onSubmit={form.onSubmit} noValidate>
+      <h2>Новый временный пароль: {props.member.fullName}</h2>
+      <p className="hint">Сотрудник выйдет из системы и сменит пароль при следующем входе.</p>
+      {form.failure && (
+        <p className="alert" role="alert">
+          {form.failure}
+        </p>
+      )}
+      <Field
+        label="Временный пароль для сброса"
+        name="password"
+        type="password"
+        autoComplete="new-password"
+        error={form.errors.password}
+      />
+      <button type="submit" disabled={form.pending}>
+        {form.pending ? 'Сохраняем…' : 'Задать пароль'}
+      </button>{' '}
+      <button type="button" onClick={props.onClose}>
+        Отмена
+      </button>
+    </form>
+  );
+};
+
 export const TeamPage = () => {
   const { role, user } = useProfile();
   const allowed = manageableRoles(role);
@@ -27,6 +61,7 @@ export const TeamPage = () => {
   const [failure, setFailure] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState('');
+  const [resetting, setResetting] = useState<Member | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -132,6 +167,11 @@ export const TeamPage = () => {
                       >
                         {member.status === 'active' ? 'Отключить' : 'Включить'}
                       </button>
+                    )}{' '}
+                    {editable && (
+                      <button type="button" onClick={() => setResetting(member)}>
+                        Сбросить пароль
+                      </button>
                     )}
                   </td>
                 </tr>
@@ -150,6 +190,18 @@ export const TeamPage = () => {
             Далее
           </button>
         </p>
+      )}
+
+      {resetting && (
+        <ResetPassword
+          key={resetting.id}
+          member={resetting}
+          onClose={() => setResetting(null)}
+          onDone={() => {
+            setNotice(`Временный пароль для ${resetting.fullName} задан`);
+            setResetting(null);
+          }}
+        />
       )}
 
       <form className="card" onSubmit={form.onSubmit} noValidate>
