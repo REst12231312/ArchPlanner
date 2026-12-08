@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from '../components/AppShell';
 import { useAuth, useProfile } from '../features/auth/context';
@@ -13,7 +14,10 @@ import { StudioPage } from '../features/studio/StudioPage';
 import { PasswordForm } from '../features/auth/PasswordForm';
 import { TeamPage } from '../features/team/TeamPage';
 import { LoginPage, RegisterPage } from '../pages/AuthPages';
-import { DashboardPage, NotFoundPage } from '../pages/SectionPages';
+import { DashboardPage } from '../features/dashboard/DashboardPage';
+import { NotFoundPage } from '../pages/SectionPages';
+import { DesignerPage } from '../pages/DesignerPage';
+import { LogoMark } from '../components/Logo';
 import { manageableRoles } from '../shared/roles';
 
 const TeamRoute = () => {
@@ -27,7 +31,8 @@ export const App = () => {
   if (state.status === 'loading') {
     return (
       <p className="splash" role="status">
-        Загрузка…
+        <LogoMark size={56} />
+        {t('Загрузка…')}
       </p>
     );
   }
@@ -36,7 +41,7 @@ export const App = () => {
       <div className="splash" role="alert">
         <p>{state.message}</p>
         <button type="button" onClick={reload}>
-          Повторить
+          {t('Повторить')}
         </button>
       </div>
     );
@@ -52,14 +57,14 @@ export const App = () => {
   }
   if (state.profile.mustChangePassword) {
     return (
-      <main className="auth">
+      <main className="auth-form min-h-dvh">
         <div>
-          <h1>Смените временный пароль</h1>
-          <p>Пароль задал другой человек. Придумайте свой, чтобы продолжить.</p>
+          <h1>{t('Смените временный пароль')}</h1>
+          <p>{t('Пароль задал другой человек. Придумайте свой, чтобы продолжить.')}</p>
           <PasswordForm onChanged={reload} />
           <p>
             <button type="button" onClick={() => void signOut()}>
-              Выйти
+              {t('Выйти')}
             </button>
           </p>
         </div>
@@ -71,6 +76,7 @@ export const App = () => {
       <Route element={<AppShell />}>
         <Route index element={<DashboardPage />} />
         <Route path="projects" element={<ProjectsPage />} />
+        <Route path="designer" element={<DesignerPage />} />
         <Route path="projects/:id" element={<ProjectPage />} />
         <Route path="projects/:id/studio" element={<StudioPage />} />
         <Route path="projects/:id/estimate" element={<EstimatePage />} />
@@ -80,7 +86,7 @@ export const App = () => {
           path="password"
           element={
             <div className="page">
-              <h1>Смена пароля</h1>
+              <h1>{t('Смена пароля')}</h1>
               <PasswordForm />
             </div>
           }

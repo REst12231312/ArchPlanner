@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { z } from 'zod';
 import { Field } from '../../components/Field';
@@ -29,25 +30,29 @@ const ResetPassword = (props: { member: Member; onClose: () => void; onDone: () 
   });
   return (
     <form className="card" onSubmit={form.onSubmit} noValidate>
-      <h2>Новый временный пароль: {props.member.fullName}</h2>
-      <p className="hint">Сотрудник выйдет из системы и сменит пароль при следующем входе.</p>
+      <h2>
+        {t('Новый временный пароль:')} {props.member.fullName}
+      </h2>
+      <p className="hint">
+        {t('Сотрудник выйдет из системы и сменит пароль при следующем входе.')}
+      </p>
       {form.failure && (
         <p className="alert" role="alert">
           {form.failure}
         </p>
       )}
       <Field
-        label="Временный пароль для сброса"
+        label={t('Временный пароль для сброса')}
         name="password"
         type="password"
         autoComplete="new-password"
         error={form.errors.password}
       />
       <button type="submit" disabled={form.pending}>
-        {form.pending ? 'Сохраняем…' : 'Задать пароль'}
+        {form.pending ? t('Сохраняем…') : t('Задать пароль')}
       </button>{' '}
       <button type="button" onClick={props.onClose}>
-        Отмена
+        {t('Отмена')}
       </button>
     </form>
   );
@@ -79,7 +84,7 @@ export const TeamPage = () => {
   const form = useForm(memberSchema, async (data) => {
     setNotice('');
     await api('/members', { method: 'POST', body: data });
-    setNotice(`Сотрудник ${data.fullName} добавлен`);
+    setNotice(t('Сотрудник {0} добавлен', data.fullName));
     await load();
   });
 
@@ -89,7 +94,7 @@ export const TeamPage = () => {
     try {
       await api(`/members/${member.id}`, { method: 'PATCH', body });
       await load();
-      setNotice('Изменения сохранены');
+      setNotice(t('Изменения сохранены'));
     } catch (error) {
       setFailure(errorMessage(error));
     } finally {
@@ -101,12 +106,12 @@ export const TeamPage = () => {
 
   return (
     <div className="page">
-      <h1>Сотрудники</h1>
+      <h1>{t('Сотрудники')}</h1>
       {failure && (
         <p className="alert" role="alert">
           {failure}{' '}
           <button type="button" onClick={() => void load()}>
-            Повторить
+            {t('Повторить')}
           </button>
         </p>
       )}
@@ -114,17 +119,17 @@ export const TeamPage = () => {
         {notice}
       </p>
 
-      {!list && !failure && <p role="status">Загрузка…</p>}
-      {list && list.items.length === 0 && <p>Сотрудников нет.</p>}
+      {!list && !failure && <p role="status">{t('Загрузка…')}</p>}
+      {list && list.items.length === 0 && <p>{t('Сотрудников нет.')}</p>}
       {list && list.items.length > 0 && (
         <table>
           <thead>
             <tr>
-              <th>Имя</th>
+              <th>{t('Имя')}</th>
               <th>Email</th>
-              <th>Роль</th>
-              <th>Статус</th>
-              <th>Действия</th>
+              <th>{t('Роль')}</th>
+              <th>{t('Статус')}</th>
+              <th>{t('Действия')}</th>
             </tr>
           </thead>
           <tbody>
@@ -138,7 +143,7 @@ export const TeamPage = () => {
                   <td>
                     {editable && allowed.length > 1 ? (
                       <select
-                        aria-label={`Роль: ${member.fullName}`}
+                        aria-label={t('Роль: {0}', member.fullName)}
                         value={member.role}
                         disabled={busy === member.id}
                         onChange={(e) => void update(member, { role: e.target.value as Role })}
@@ -153,7 +158,7 @@ export const TeamPage = () => {
                       ROLE_LABELS[member.role]
                     )}
                   </td>
-                  <td>{member.status === 'active' ? 'Активен' : 'Отключён'}</td>
+                  <td>{member.status === 'active' ? t('Активен') : t('Отключён')}</td>
                   <td>
                     {editable && (
                       <button
@@ -165,12 +170,12 @@ export const TeamPage = () => {
                           })
                         }
                       >
-                        {member.status === 'active' ? 'Отключить' : 'Включить'}
+                        {member.status === 'active' ? t('Отключить') : t('Включить')}
                       </button>
                     )}{' '}
                     {editable && (
                       <button type="button" onClick={() => setResetting(member)}>
-                        Сбросить пароль
+                        {t('Сбросить пароль')}
                       </button>
                     )}
                   </td>
@@ -183,11 +188,11 @@ export const TeamPage = () => {
       {pages > 1 && (
         <p>
           <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-            Назад
+            {t('Назад')}
           </button>{' '}
-          {page} из {pages}{' '}
+          {page} {t('из')} {pages}{' '}
           <button type="button" disabled={page >= pages} onClick={() => setPage(page + 1)}>
-            Далее
+            {t('Далее')}
           </button>
         </p>
       )}
@@ -198,20 +203,20 @@ export const TeamPage = () => {
           member={resetting}
           onClose={() => setResetting(null)}
           onDone={() => {
-            setNotice(`Временный пароль для ${resetting.fullName} задан`);
+            setNotice(t('Временный пароль для {0} задан', resetting.fullName));
             setResetting(null);
           }}
         />
       )}
 
       <form className="card" onSubmit={form.onSubmit} noValidate>
-        <h2>Добавить сотрудника</h2>
+        <h2>{t('Добавить сотрудника')}</h2>
         {form.failure && (
           <p className="alert" role="alert">
             {form.failure}
           </p>
         )}
-        <Field label="Имя" name="fullName" autoComplete="off" error={form.errors.fullName} />
+        <Field label={t('Имя')} name="fullName" autoComplete="off" error={form.errors.fullName} />
         <Field
           label="Email"
           name="email"
@@ -220,14 +225,14 @@ export const TeamPage = () => {
           error={form.errors.email}
         />
         <Field
-          label="Временный пароль (от 10 символов)"
+          label={t('Временный пароль (от 10 символов)')}
           name="password"
           type="password"
           autoComplete="new-password"
           error={form.errors.password}
         />
         <div className="field">
-          <label htmlFor="role">Роль</label>
+          <label htmlFor="role">{t('Роль')}</label>
           <select id="role" name="role" defaultValue="manager">
             {allowed.map((r) => (
               <option key={r} value={r}>
@@ -237,7 +242,7 @@ export const TeamPage = () => {
           </select>
         </div>
         <button className="primary" type="submit" disabled={form.pending}>
-          {form.pending ? 'Добавляем…' : 'Добавить'}
+          {form.pending ? t('Добавляем…') : t('Добавить')}
         </button>
       </form>
     </div>

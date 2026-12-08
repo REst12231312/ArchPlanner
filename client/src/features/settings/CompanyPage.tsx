@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useState } from 'react';
 import { Navigate } from 'react-router';
 import { z } from 'zod';
@@ -16,12 +17,12 @@ const schema = z.object({
   bin: z
     .string()
     .trim()
-    .regex(/^(\d{12})?$/, 'БИН/ИИН — 12 цифр'),
+    .regex(/^(\d{12})?$/, t('БИН/ИИН — 12 цифр')),
   address: z.string().max(300),
   phone: z
     .string()
     .trim()
-    .regex(/^(\+?[\d\s()-]{5,31})?$/, 'Некорректный телефон'),
+    .regex(/^(\+?[\d\s()-]{5,31})?$/, t('Некорректный телефон')),
   email: z.union([z.literal(''), email]),
 });
 
@@ -32,7 +33,7 @@ const CompanyForm = ({ company, onSaved }: { company: Company; onSaved: () => vo
   const form = useForm(schema, async (data) => {
     setNotice('');
     await api('/company', { method: 'PATCH', body: { ...data, logoFileId: logo?.id ?? null } });
-    setNotice('Реквизиты сохранены');
+    setNotice(t('Реквизиты сохранены'));
     onSaved();
   });
   const e = form.errors;
@@ -47,20 +48,30 @@ const CompanyForm = ({ company, onSaved }: { company: Company; onSaved: () => vo
           {form.failure}
         </p>
       )}
-      <Field label="Название компании" name="name" defaultValue={company.name} error={e.name} />
-      <Field label="БИН/ИИН" name="bin" defaultValue={company.bin ?? ''} error={e.bin} />
-      <Field label="Адрес" name="address" defaultValue={company.address ?? ''} error={e.address} />
-      <Field label="Телефон" name="phone" defaultValue={company.phone ?? ''} error={e.phone} />
+      <Field
+        label={t('Название компании')}
+        name="name"
+        defaultValue={company.name}
+        error={e.name}
+      />
+      <Field label={t('БИН/ИИН')} name="bin" defaultValue={company.bin ?? ''} error={e.bin} />
+      <Field
+        label={t('Адрес')}
+        name="address"
+        defaultValue={company.address ?? ''}
+        error={e.address}
+      />
+      <Field label={t('Телефон')} name="phone" defaultValue={company.phone ?? ''} error={e.phone} />
       <Field label="Email" name="email" defaultValue={company.email ?? ''} error={e.email} />
       <FileUpload
-        label="Логотип"
+        label={t('Логотип')}
         purpose="logo"
         value={logo}
         onChange={setLogo}
         onBusy={setUploading}
       />
       <button className="primary" type="submit" disabled={form.pending || uploading}>
-        {form.pending ? 'Сохраняем…' : 'Сохранить'}
+        {form.pending ? t('Сохраняем…') : t('Сохранить')}
       </button>
     </form>
   );
@@ -72,9 +83,9 @@ export const CompanyPage = () => {
   if (role !== 'owner') return <Navigate to="/" replace />;
   return (
     <div className="page">
-      <h1>Реквизиты компании</h1>
+      <h1>{t('Реквизиты компании')}</h1>
       <p className="hint">
-        Попадают в коммерческие предложения. Уже выпущенные предложения не меняются.
+        {t('Попадают в коммерческие предложения. Уже выпущенные предложения не меняются.')}
       </p>
       <LoadState {...resource} />
       {resource.data && <CompanyForm company={resource.data.company} onSaved={resource.reload} />}

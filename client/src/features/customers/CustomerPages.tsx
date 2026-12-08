@@ -1,10 +1,11 @@
+import { t } from '../../i18n';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { LoadState, Pagination, type PageInfo } from '../../components/states';
 import { useDebounced } from '../../components/useDebounced';
 import { useResource } from '../../components/useResource';
 import { api, errorMessage } from '../../services/api';
-import type { Project } from '../projects/model';
+import type { ProjectListItem } from '../projects/model';
 import { NewProjectForm } from '../projects/NewProjectForm';
 import { ProjectTable } from '../projects/ProjectTable';
 import { CustomerForm } from './CustomerForm';
@@ -23,12 +24,12 @@ export const CustomersPage = () => {
 
   return (
     <div className="page">
-      <h1>Клиенты</h1>
+      <h1>{t('Клиенты')}</h1>
       <div className="filters">
         <input
           type="search"
-          aria-label="Поиск клиента"
-          placeholder="Имя, телефон или email"
+          aria-label={t('Поиск клиента')}
+          placeholder={t('Имя, телефон или email')}
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
@@ -36,29 +37,29 @@ export const CustomersPage = () => {
           }}
         />
         <select
-          aria-label="Статус"
+          aria-label={t('Статус')}
           value={status}
           onChange={(e) => {
             setStatus(e.target.value);
             setPage(1);
           }}
         >
-          <option value="active">Активные</option>
-          <option value="archived">Архивные</option>
-          <option value="all">Все</option>
+          <option value="active">{t('Активные')}</option>
+          <option value="archived">{t('Архивные')}</option>
+          <option value="all">{t('Все')}</option>
         </select>
       </div>
 
       <LoadState {...list} />
       {list.data?.items.length === 0 && (
-        <p className="empty">{query ? 'Никого не найдено.' : 'Клиентов пока нет.'}</p>
+        <p className="empty">{query ? t('Никого не найдено.') : t('Клиентов пока нет.')}</p>
       )}
       {list.data && list.data.items.length > 0 && (
         <table>
           <thead>
             <tr>
-              <th>Клиент</th>
-              <th>Телефон</th>
+              <th>{t('Клиент')}</th>
+              <th>{t('Телефон')}</th>
               <th>Email</th>
             </tr>
           </thead>
@@ -67,7 +68,7 @@ export const CustomersPage = () => {
               <tr key={c.id}>
                 <td>
                   <Link to={`/customers/${c.id}`}>{c.name}</Link>{' '}
-                  {c.archivedAt && <span className="badge">В архиве</span>}
+                  {c.archivedAt && <span className="badge">{t('В архиве')}</span>}
                 </td>
                 <td>{c.phone ?? '—'}</td>
                 <td>{c.email ?? '—'}</td>
@@ -83,7 +84,7 @@ export const CustomersPage = () => {
       </p>
       <CustomerForm
         onSaved={(c) => {
-          setNotice(`Клиент ${c.name} добавлен`);
+          setNotice(t('Клиент {0} добавлен', c.name));
           list.reload();
         }}
       />
@@ -92,14 +93,14 @@ export const CustomersPage = () => {
 };
 
 const CustomerProjects = ({ customer }: { customer: Customer }) => {
-  const list = useResource<{ items: Project[]; pageInfo: PageInfo }>(
+  const list = useResource<{ items: ProjectListItem[]; pageInfo: PageInfo }>(
     `/projects?customerId=${customer.id}&limit=100`,
   );
   return (
     <section>
-      <h2>Проекты клиента</h2>
+      <h2>{t('Проекты клиента')}</h2>
       <LoadState {...list} />
-      {list.data?.items.length === 0 && <p className="empty">Проектов пока нет.</p>}
+      {list.data?.items.length === 0 && <p className="empty">{t('Проектов пока нет.')}</p>}
       {list.data && list.data.items.length > 0 && <ProjectTable projects={list.data.items} />}
       {!customer.archivedAt && <NewProjectForm customerId={customer.id} />}
     </section>
@@ -119,7 +120,7 @@ export const CustomerPage = () => {
     setFailure('');
     try {
       await api(`/customers/${id}`, { method: 'PATCH', body: { archived } });
-      setNotice(archived ? 'Клиент перемещён в архив' : 'Клиент восстановлен');
+      setNotice(archived ? t('Клиент перемещён в архив') : t('Клиент восстановлен'));
       resource.reload();
     } catch (error) {
       setFailure(errorMessage(error));
@@ -131,13 +132,13 @@ export const CustomerPage = () => {
   return (
     <div className="page">
       <p>
-        <Link to="/customers">← Клиенты</Link>
+        <Link to="/customers">{t('← Клиенты')}</Link>
       </p>
       <LoadState {...resource} />
       {customer && (
         <>
           <h1>
-            {customer.name} {customer.archivedAt && <span className="badge">В архиве</span>}
+            {customer.name} {customer.archivedAt && <span className="badge">{t('В архиве')}</span>}
           </h1>
           <p className="success" role="status">
             {notice}
@@ -153,14 +154,14 @@ export const CustomerPage = () => {
               disabled={busy}
               onClick={() => void archive(!customer.archivedAt)}
             >
-              {customer.archivedAt ? 'Восстановить' : 'В архив'}
+              {customer.archivedAt ? t('Восстановить') : t('В архив')}
             </button>
           </p>
           <CustomerForm
             key={customer.updatedAt}
             customer={customer}
             onSaved={() => {
-              setNotice('Изменения сохранены');
+              setNotice(t('Изменения сохранены'));
               resource.reload();
             }}
           />

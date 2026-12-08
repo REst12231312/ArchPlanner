@@ -1,17 +1,18 @@
+import { t } from '../../i18n';
 import { z } from 'zod';
 import { name } from '../../shared/forms';
 import { formatMoney, parseMoney } from '../../shared/money';
 import { parseDimension } from '../../shared/room';
 
 export const CATEGORIES = {
-  laminate: 'Ламинат',
-  vinyl: 'Виниловое покрытие',
-  parquet: 'Паркет',
-  linoleum: 'Линолеум',
-  other: 'Другое',
+  laminate: t('Ламинат'),
+  vinyl: t('Виниловое покрытие'),
+  parquet: t('Паркет'),
+  linoleum: t('Линолеум'),
+  other: t('Другое'),
 } as const;
 
-export const SALE_UNITS = { pack: 'За упаковку', m2: 'За м²' } as const;
+export const SALE_UNITS = { pack: t('За упаковку'), m2: t('За м²') } as const;
 
 export interface FileLinks {
   id: string;
@@ -39,19 +40,19 @@ export interface Product {
 }
 
 export const priceLabel = (p: Pick<Product, 'priceMinor' | 'saleUnit'>) =>
-  `${formatMoney(p.priceMinor)} ${p.saleUnit === 'pack' ? '/ упаковка' : '/ м²'}`;
+  `${formatMoney(p.priceMinor)} ${p.saleUnit === 'pack' ? t('/ упаковка') : t('/ м²')}`;
 
 const price = z
   .string()
   .transform(parseMoney)
-  .pipe(z.number({ error: 'Цена в тенге, например 5500 или 5500,50' }).positive('Больше 0'));
+  .pipe(z.number({ error: t('Цена в тенге, например 5500 или 5500,50') }).positive(t('Больше 0')));
 
 const decimal = (min: number, max: number) =>
   z
-    .number({ error: 'Введите число' })
-    .min(min, `Минимум ${min}`)
-    .max(max, `Максимум ${max}`)
-    .multipleOf(0.001, 'Не более 3 знаков после запятой');
+    .number({ error: t('Введите число') })
+    .min(min, t('Минимум {0}', min))
+    .max(max, t('Максимум {0}', max))
+    .multipleOf(0.001, t('Не более 3 знаков после запятой'));
 
 const optionalDecimal = (min: number, max: number) =>
   z
@@ -71,7 +72,7 @@ export const productFormSchema = z
     packAreaM2: optionalDecimal(0.001, 1000),
     defaultWastePercent: z
       .string()
-      .refine((v) => v.trim() !== '', 'Укажите запас, можно 0')
+      .refine((v) => v.trim() !== '', t('Укажите запас, можно 0'))
       .transform(parseDimension)
       .pipe(decimal(0, 50)),
     textureWidthM: optionalDecimal(0.01, 20),
@@ -79,9 +80,9 @@ export const productFormSchema = z
   })
   .refine((v) => v.saleUnit !== 'pack' || v.packAreaM2 !== null, {
     path: ['packAreaM2'],
-    message: 'Укажите площадь упаковки',
+    message: t('Укажите площадь упаковки'),
   })
   .refine((v) => (v.textureWidthM === null) === (v.textureHeightM === null), {
     path: ['textureHeightM'],
-    message: 'Укажите обе стороны или ни одной',
+    message: t('Укажите обе стороны или ни одной'),
   });

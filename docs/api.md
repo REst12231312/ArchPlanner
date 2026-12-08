@@ -30,10 +30,12 @@
 | GET /customers/:id                   | вход             | —                                                              | 200 customer                       |
 | POST /customers                      | вход             | name, phone, email, notes                                      | 201 customer                       |
 | PATCH /customers/:id                 | вход             | часть полей, archived                                          | 200 customer                       |
-| GET /projects                        | вход             | query, status, archived, customerId, page, limit               | 200 items, pageInfo                |
+| GET /projects                        | вход             | query, status, archived, customerId, sort, page, limit         | 200 items, pageInfo                |
 | GET /projects/:id                    | вход             | —                                                              | 200 project, rooms                 |
 | POST /projects                       | вход (2)         | customerId, name, ownerUserId                                  | 201 project                        |
 | PATCH /projects/:id                  | вход (2)         | version, name, status, ownerUserId, archived                   | 200 project                        |
+| POST /projects/:id/duplicate         | вход             | —                                                              | 201 project                        |
+| GET /dashboard                       | вход             | —                                                              | 200 projects, offers, activity     |
 | POST /projects/:id/rooms             | вход             | name, lengthM, widthM, heightM                                 | 201 room                           |
 | PATCH /rooms/:id                     | вход             | version, name, lengthM, widthM, heightM                        | 200 room                           |
 | PUT /rooms/:id/design                | вход             | version, name, designJson                                      | 200 room                           |
@@ -76,7 +78,8 @@
   "units": "m",
   "room": { "length": 5, "width": 4, "height": 2.7 },
   "floor": { "productId": "uuid", "textureScale": [1, 1], "rotationDeg": 0 },
-  "walls": { "color": "#f2f0ea" }
+  "walls": { "color": "#f2f0ea" },
+  "variants": ["uuid"]
 }
 ```
 

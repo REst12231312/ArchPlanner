@@ -1,9 +1,10 @@
+import { t } from '../../i18n';
 export const STATUSES = {
-  draft: 'Черновик',
-  estimated: 'Расчёт подготовлен',
-  proposal_sent: 'Предложение отправлено',
-  won: 'Успешно',
-  lost: 'Закрыт/проигран',
+  draft: t('Черновик'),
+  estimated: t('Расчёт подготовлен'),
+  proposal_sent: t('Предложение отправлено'),
+  won: t('Успешно'),
+  lost: t('Закрыт/проигран'),
 } as const;
 
 export type ProjectStatus = keyof typeof STATUSES;
@@ -18,6 +19,15 @@ export interface Project {
   updatedAt: string;
   archivedAt: string | null;
 }
+
+export interface ProjectSummary {
+  room: { lengthM: number; widthM: number; heightM: number; wallColor: string } | null;
+  material: { name: string; textureUrl: string | null } | null;
+  amountMinor: number | null;
+  amountFrom: 'quote' | 'estimate' | null;
+}
+
+export type ProjectListItem = Project & { summary: ProjectSummary };
 
 export interface Room {
   id: string;

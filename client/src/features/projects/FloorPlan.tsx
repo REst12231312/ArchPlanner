@@ -1,5 +1,6 @@
+import { locale, t } from '../../i18n';
 const meters = (value: number) =>
-  `${value.toLocaleString('ru-KZ', { maximumFractionDigits: 3 })} м`;
+  t('{0} м', value.toLocaleString(locale, { maximumFractionDigits: 3 }));
 
 /** План сверху: длина по горизонтали (ось X в 3D), ширина по вертикали (ось Z). */
 export const FloorPlan = ({ length, width }: { length: number; width: number }) => {
@@ -7,7 +8,7 @@ export const FloorPlan = ({ length, width }: { length: number; width: number }) 
   const font = largest * 0.045;
   const gap = font * 1.6;
   const pad = font * 3.5;
-  const area = (length * width).toLocaleString('ru-KZ', { maximumFractionDigits: 2 });
+  const area = (length * width).toLocaleString(locale, { maximumFractionDigits: 2 });
   const tick = font * 0.4;
 
   return (
@@ -15,7 +16,12 @@ export const FloorPlan = ({ length, width }: { length: number; width: number }) 
       className="plan"
       viewBox={`${-pad} ${-pad} ${length + pad * 2} ${width + pad * 2}`}
       role="img"
-      aria-label={`План комнаты: длина ${meters(length)}, ширина ${meters(width)}, пол ${area} м²`}
+      aria-label={t(
+        'План комнаты: длина {0}, ширина {1}, пол {2} м²',
+        meters(length),
+        meters(width),
+        area,
+      )}
       fontSize={font}
       textAnchor="middle"
     >
@@ -35,10 +41,10 @@ export const FloorPlan = ({ length, width }: { length: number; width: number }) 
         {meters(width)}
       </text>
       <text x={length / 2} y={width / 2}>
-        Пол
+        {t('Пол')}
       </text>
       <text x={length / 2} y={width / 2 + font * 1.3}>
-        {area} м²
+        {area} {t('м²')}
       </text>
     </svg>
   );

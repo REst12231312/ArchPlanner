@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useState } from 'react';
 import { LoadState, Pagination, type PageInfo } from '../../components/states';
 import { useResource } from '../../components/useResource';
@@ -24,18 +25,18 @@ export const QuoteList = ({ projectId, version }: { projectId: string; version: 
 
   return (
     <section>
-      <h2>Коммерческие предложения</h2>
+      <h2>{t('Коммерческие предложения')}</h2>
       <LoadState {...list} />
-      {list.data?.items.length === 0 && <p className="empty">Предложений пока нет.</p>}
+      {list.data?.items.length === 0 && <p className="empty">{t('Предложений пока нет.')}</p>}
       {list.data && list.data.items.length > 0 && (
         <table>
           <thead>
             <tr>
-              <th>Номер</th>
-              <th>Дата</th>
-              <th>Действует до</th>
-              <th>Выпустил</th>
-              <th>Итог</th>
+              <th>{t('Номер')}</th>
+              <th>{t('Дата')}</th>
+              <th>{t('Действует до')}</th>
+              <th>{t('Выпустил')}</th>
+              <th>{t('Итог')}</th>
               <th>PDF</th>
             </tr>
           </thead>
@@ -49,7 +50,7 @@ export const QuoteList = ({ projectId, version }: { projectId: string; version: 
                 <td>{formatMoney(quote.totalMinor)}</td>
                 <td>
                   <a href={pdfUrl(quote.id)} download={`${quote.number}.pdf`}>
-                    Скачать
+                    {t('Скачать')}
                   </a>
                 </td>
               </tr>

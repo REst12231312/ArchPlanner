@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useState } from 'react';
 import { z } from 'zod';
 import { Field } from '../../components/Field';
@@ -7,14 +8,17 @@ import { newPassword } from '../../shared/forms';
 
 const schema = z
   .object({
-    currentPassword: z.string().min(1, 'Введите текущий пароль'),
+    currentPassword: z.string().min(1, t('Введите текущий пароль')),
     newPassword,
     repeat: z.string(),
   })
-  .refine((v) => v.newPassword === v.repeat, { path: ['repeat'], message: 'Пароли не совпадают' })
+  .refine((v) => v.newPassword === v.repeat, {
+    path: ['repeat'],
+    message: t('Пароли не совпадают'),
+  })
   .refine((v) => v.newPassword !== v.currentPassword, {
     path: ['newPassword'],
-    message: 'Новый пароль должен отличаться',
+    message: t('Новый пароль должен отличаться'),
   });
 
 export const PasswordForm = ({ onChanged }: { onChanged?: () => void }) => {
@@ -25,7 +29,7 @@ export const PasswordForm = ({ onChanged }: { onChanged?: () => void }) => {
       method: 'POST',
       body: { currentPassword, newPassword: next },
     });
-    setNotice('Пароль изменён. Другие устройства вышли из системы.');
+    setNotice(t('Пароль изменён. Другие устройства вышли из системы.'));
     onChanged?.();
   });
 
@@ -40,28 +44,28 @@ export const PasswordForm = ({ onChanged }: { onChanged?: () => void }) => {
         </p>
       )}
       <Field
-        label="Текущий пароль"
+        label={t('Текущий пароль')}
         name="currentPassword"
         type="password"
         autoComplete="current-password"
         error={form.errors.currentPassword}
       />
       <Field
-        label="Новый пароль (от 10 символов)"
+        label={t('Новый пароль (от 10 символов)')}
         name="newPassword"
         type="password"
         autoComplete="new-password"
         error={form.errors.newPassword}
       />
       <Field
-        label="Повторите новый пароль"
+        label={t('Повторите новый пароль')}
         name="repeat"
         type="password"
         autoComplete="new-password"
         error={form.errors.repeat}
       />
       <button className="primary" type="submit" disabled={form.pending}>
-        {form.pending ? 'Сохраняем…' : 'Сменить пароль'}
+        {form.pending ? t('Сохраняем…') : t('Сменить пароль')}
       </button>
     </form>
   );

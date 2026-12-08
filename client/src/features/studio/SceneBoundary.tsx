@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { Component, type ReactNode } from 'react';
 
 /** Если 3D недоступно (например, нет WebGL), остальной редактор продолжает работать. */
@@ -12,7 +13,7 @@ export class SceneBoundary extends Component<{ children: ReactNode }, { failed: 
     if (!this.state.failed) return this.props.children;
     return (
       <p className="alert" role="alert">
-        3D-сцену показать не удалось. Переключитесь на 2D-план.
+        {t('3D-сцену показать не удалось. Переключитесь на 2D-план.')}
       </p>
     );
   }

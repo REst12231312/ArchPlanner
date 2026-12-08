@@ -1,147 +1,123 @@
-import { lazy, Suspense, useState } from 'react';
+import { Pencil } from 'lucide-react';
+import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { LoadState } from '../../components/states';
 import { useResource } from '../../components/useResource';
+import { locale, t } from '../../i18n';
 import { useProfile } from '../auth/context';
 import { StudioTotal } from '../estimates/StudioTotal';
-import { FloorPlan } from '../projects/FloorPlan';
 import type { Project, ProjectDetails } from '../projects/model';
-import type { SaveState } from './autosave';
 import { CoveringList } from './CoveringList';
 import type { StudioRoom } from './design';
 import { PropertiesPanel } from './PropertiesPanel';
-import { SceneBoundary } from './SceneBoundary';
+import { StudioNotices } from './StudioNotices';
+import { StudioToolbar } from './StudioToolbar';
+import { useShortcuts } from './useShortcuts';
 import { useStudio } from './useStudio';
+import { VariantBar } from './VariantBar';
+import { Viewport } from './Viewport';
 
-// Three.js загружается отдельным чанком, только когда нужна 3D-сцена.
-const RoomScene = lazy(() => import('./RoomScene'));
-
-const STATE_LABELS: Record<SaveState, string> = {
-  saved: 'Сохранено',
-  dirty: 'Несохранённые изменения',
-  saving: 'Сохраняется…',
-  error: 'Ошибка сохранения',
-  conflict: 'Конфликт версий',
-};
+/** На узком экране панели закрыты и выдвигаются поверх сцены по кнопке. */
+const wideScreen = () => window.matchMedia('(min-width: 1100px)').matches;
 
 const Studio = ({ project, room }: { project: Project; room: StudioRoom }) => {
   const { user } = useProfile();
   const studio = useStudio(user.id, room);
-  const [view, setView] = useState<'3d' | '2d'>('3d');
+  const navigate = useNavigate();
+  const [panels, setPanels] = useState(() => ({ left: wideScreen(), right: wideScreen() }));
+  const [presenting, setPresenting] = useState(false);
   const readOnly = Boolean(project.archivedAt);
   const locked = readOnly || studio.draft !== null;
   const { design } = studio.valid;
-  const navigate = useNavigate();
+  const { product, snapshot } = studio;
+  const savedVersion = studio.state === 'saved' && !locked ? snapshot.version : null;
+
+  useShortcuts({
+    undo: locked ? undefined : studio.undo,
+    redo: locked ? undefined : studio.redo,
+    escape: presenting ? () => setPresenting(false) : undefined,
+  });
 
   // Смета считается по серверной версии комнаты, поэтому сначала сохраняем.
-  const openAfterSave = async (screen: 'estimate' | 'quote') => {
+  const leave = async (screen: 'estimate' | 'quote') => {
     if (readOnly || (await studio.saveNow())) await navigate(`/projects/${project.id}/${screen}`);
   };
-  const cannotLeave = studio.draft !== null || studio.invalid || studio.state === 'conflict';
 
-  const { product, snapshot } = studio;
-  const estimateRequest =
-    studio.state === 'saved' && !locked && product?.active
-      ? { roomId: room.id, productId: product.id, roomVersion: snapshot.version }
-      : null;
+  const variants = (
+    <VariantBar
+      room={{ projectId: project.id, roomId: room.id, version: savedVersion }}
+      ids={design.variants}
+      products={studio.products}
+      selectedId={design.floor?.productId ?? null}
+      disabled={locked}
+      removable={!presenting}
+      onSelect={studio.apply}
+      onRemove={studio.dropVariant}
+    />
+  );
 
   return (
-    <div className="studio">
-      <div className="toolbar">
-        <Link to={`/projects/${project.id}`}>← {project.name}</Link>
-        <span role="status" className={`save-state ${studio.state}`}>
-          {readOnly ? 'Проект в архиве: только просмотр' : STATE_LABELS[studio.state]}
-        </span>
-        <button
-          type="button"
-          disabled={locked || studio.invalid || studio.state === 'saving'}
-          onClick={studio.save}
-        >
-          Сохранить
-        </button>
-        <div className="toggle" role="group" aria-label="Вид">
-          {(['2d', '3d'] as const).map((id) => (
-            <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>
-              {id.toUpperCase()}
-            </button>
-          ))}
+    <div className={presenting ? 'studio presenting' : 'studio'}>
+      {presenting ? (
+        <header className="toolbar">
+          <strong className="back">{project.name}</strong>
+          <span className="save-state" />
+          <button type="button" onClick={() => setPresenting(false)}>
+            <Pencil size={16} aria-hidden="true" />
+            {t('Вернуться к редактированию')}
+          </button>
+        </header>
+      ) : (
+        <StudioToolbar
+          project={project}
+          studio={studio}
+          readOnly={readOnly}
+          locked={locked}
+          panels={panels}
+          onTogglePanel={(side) => setPanels((p) => ({ ...p, [side]: !p[side] }))}
+          onPresent={() => setPresenting(true)}
+          onLeave={(screen) => void leave(screen)}
+        />
+      )}
+
+      <StudioNotices studio={studio} roomVersion={room.version} readOnly={readOnly} />
+
+      <div className="workspace">
+        {!presenting && panels.left && (
+          <CoveringList
+            selectedId={studio.form.floor?.productId ?? null}
+            disabled={locked}
+            onSelect={studio.apply}
+          />
+        )}
+        <div className="stage">
+          <Viewport design={design} product={product} invalid={studio.invalid} />
+          {variants}
         </div>
-        <button type="button" disabled={cannotLeave} onClick={() => void openAfterSave('estimate')}>
-          Смета
-        </button>
-        <button type="button" disabled={cannotLeave} onClick={() => void openAfterSave('quote')}>
-          Создать PDF
-        </button>
-      </div>
-
-      <div className="notices">
-        {studio.draft && (
-          <div className="alert" role="alert">
-            В этом браузере остался несохранённый черновик.
-            {studio.draft.version !== room.version &&
-              ' После него комнату уже меняли: восстановление заменит эти изменения.'}{' '}
-            <button type="button" disabled={readOnly} onClick={studio.restoreDraft}>
-              Восстановить
-            </button>{' '}
-            <button type="button" onClick={studio.discardDraft}>
-              Удалить черновик
-            </button>
-          </div>
-        )}
-        {studio.snapshot.state === 'conflict' && (
-          <div className="alert" role="alert">
-            Комнату изменил кто-то другой. Автосохранение остановлено, ваши изменения не отправлены.{' '}
-            <button type="button" onClick={() => void studio.loadLatest()}>
-              Загрузить актуальную версию
-            </button>{' '}
-            <button type="button" disabled={studio.invalid} onClick={() => void studio.overwrite()}>
-              Сохранить мои изменения поверх
-            </button>
-          </div>
-        )}
-        {studio.snapshot.state === 'error' && (
-          <p className="alert" role="alert">
-            {studio.snapshot.error} Черновик сохранён в этом браузере.
-          </p>
-        )}
-        {studio.failure && (
-          <p className="alert" role="alert">
-            {studio.failure}
-          </p>
+        {!presenting && panels.right && (
+          <PropertiesPanel
+            form={studio.form}
+            errors={studio.errors}
+            product={product}
+            disabled={locked}
+            projectName={project.name}
+            area={(design.room.length * design.room.width).toLocaleString(locale, {
+              maximumFractionDigits: 2,
+            })}
+            onChange={studio.change}
+            summary={
+              <StudioTotal
+                projectId={project.id}
+                request={
+                  savedVersion !== null && product?.active
+                    ? { roomId: room.id, productId: product.id, roomVersion: savedVersion }
+                    : null
+                }
+              />
+            }
+          />
         )}
       </div>
-
-      <CoveringList
-        selectedId={studio.form.floor?.productId ?? null}
-        disabled={locked}
-        onSelect={studio.selectProduct}
-      />
-      <div className="scene">
-        {view === '3d' ? (
-          <SceneBoundary>
-            <Suspense fallback={<p role="status">Загружаем 3D…</p>}>
-              <RoomScene design={design} product={studio.product} />
-            </Suspense>
-            <p className="controls">ЛКМ — поворот · колесо — масштаб · ПКМ — перемещение</p>
-          </SceneBoundary>
-        ) : (
-          <>
-            <FloorPlan length={design.room.length} width={design.room.width} />
-            <p className="plan-caption">
-              Покрытие: {design.floor ? (studio.product?.name ?? '…') : 'не выбрано'}
-            </p>
-          </>
-        )}
-        {studio.invalid && <p className="overlay">Показаны последние корректные размеры</p>}
-      </div>
-      <PropertiesPanel
-        form={studio.form}
-        errors={studio.errors}
-        product={studio.product}
-        disabled={locked}
-        onChange={studio.change}
-        summary={<StudioTotal projectId={project.id} request={estimateRequest} />}
-      />
     </div>
   );
 };
@@ -153,7 +129,7 @@ export const StudioPage = () => {
     return (
       <div className="page">
         <LoadState {...resource} />
-        <Link to="/projects">← Проекты</Link>
+        <Link to="/projects">{t('← Проекты')}</Link>
       </div>
     );
   }

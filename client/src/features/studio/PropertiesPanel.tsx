@@ -1,3 +1,4 @@
+import { locale, t } from '../../i18n';
 import type { ReactNode } from 'react';
 import { Field } from '../../components/Field';
 import { priceLabel, type Product } from '../catalog/model';
@@ -6,9 +7,9 @@ import type { StudioForm } from './design';
 const ROTATIONS = [0, 45, 90, 135];
 
 const SIZES = [
-  ['length', 'Длина, м'],
-  ['width', 'Ширина, м'],
-  ['height', 'Высота, м'],
+  ['length', t('Длина, м')],
+  ['width', t('Ширина, м')],
+  ['height', t('Высота, м')],
 ] as const;
 
 export const PropertiesPanel = (props: {
@@ -17,6 +18,8 @@ export const PropertiesPanel = (props: {
   product: Product | null;
   disabled: boolean;
   summary: ReactNode;
+  projectName: string;
+  area: string;
   onChange: (patch: Partial<StudioForm>) => void;
 }) => {
   const { form, product, disabled, onChange } = props;
@@ -25,10 +28,17 @@ export const PropertiesPanel = (props: {
     floor && !ROTATIONS.includes(floor.rotationDeg) ? [...ROTATIONS, floor.rotationDeg] : ROTATIONS;
 
   return (
-    <aside aria-label="Параметры комнаты">
-      <h2>Комната</h2>
+    <aside className="studio-right" aria-label={t('Параметры комнаты')}>
+      <div className="summary">
+        <p className="hint">{props.projectName}</p>
+        <p>
+          <strong>{props.area}</strong> {t('м² пола')}
+        </p>
+        {props.summary}
+      </div>
+      <h2>{t('Комната')}</h2>
       <Field
-        label="Название комнаты"
+        label={t('Название комнаты')}
         value={form.name}
         disabled={disabled}
         error={props.errors.name}
@@ -46,7 +56,7 @@ export const PropertiesPanel = (props: {
         />
       ))}
       <div className="field">
-        <label htmlFor="wall-color">Цвет стен</label>
+        <label htmlFor="wall-color">{t('Цвет стен')}</label>
         <input
           id="wall-color"
           type="color"
@@ -56,25 +66,31 @@ export const PropertiesPanel = (props: {
         />
       </div>
 
-      <h2>Покрытие пола</h2>
-      {!floor && <p className="hint">Выберите покрытие в каталоге слева.</p>}
-      {floor && !product && <p role="status">Загрузка товара…</p>}
+      <h2>{t('Покрытие пола')}</h2>
+      {!floor && <p className="hint">{t('Выберите покрытие в каталоге слева.')}</p>}
+      {floor && !product && <p role="status">{t('Загрузка товара…')}</p>}
       {floor && product && (
         <>
           <p>
             <strong>{product.name}</strong>{' '}
-            {!product.active && <span className="badge">В архиве</span>}
+            {!product.active && <span className="badge">{t('В архиве')}</span>}
             <br />
             {priceLabel(product)}
             <br />
-            {product.packAreaM2 && <>Упаковка: {product.packAreaM2} м² · </>}
-            Запас: {product.defaultWastePercent} %
+            {product.packAreaM2 && (
+              <>
+                {t('Упаковка:')} {product.packAreaM2.toLocaleString(locale)} {t('м² ·')}{' '}
+              </>
+            )}
+            {t('Запас на подрезку:')} {product.defaultWastePercent} %
           </p>
-          {!product.texture && <p className="hint">У товара нет текстуры: пол без рисунка.</p>}
+          {!product.texture && (
+            <p className="hint">{t('У товара нет текстуры: пол без рисунка.')}</p>
+          )}
           {product.texture && (
             <>
               <div className="field">
-                <label htmlFor="rotation">Поворот рисунка</label>
+                <label htmlFor="rotation">{t('Поворот рисунка')}</label>
                 <select
                   id="rotation"
                   value={floor.rotationDeg}
@@ -91,7 +107,10 @@ export const PropertiesPanel = (props: {
                 </select>
               </div>
               <div className="field">
-                <label htmlFor="scale">Масштаб рисунка: ×{floor.textureScale[0]}</label>
+                <label htmlFor="scale">
+                  {t('Масштаб рисунка: ×')}
+                  {floor.textureScale[0]}
+                </label>
                 <input
                   id="scale"
                   type="range"
@@ -108,16 +127,14 @@ export const PropertiesPanel = (props: {
               </div>
               {!product.textureWidthM && (
                 <p className="hint">
-                  Физический размер текстуры не задан: масштаб приблизительный.
+                  {t('Физический размер текстуры не задан: масштаб приблизительный.')}
                 </p>
               )}
             </>
           )}
         </>
       )}
-      <h2>Расчёт</h2>
-      {props.summary}
-      <p className="hint">Визуализация ориентировочная.</p>
+      <p className="hint">{t('Визуализация ориентировочная.')}</p>
     </aside>
   );
 };

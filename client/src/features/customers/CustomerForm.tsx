@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { Field } from '../../components/Field';
 import { TextArea } from '../../components/TextArea';
 import { useForm } from '../../components/useForm';
@@ -21,20 +22,20 @@ export const CustomerForm = ({
 
   return (
     <form className="card" onSubmit={form.onSubmit} noValidate>
-      <h2>{customer ? 'Данные клиента' : 'Новый клиент'}</h2>
+      <h2>{customer ? t('Данные клиента') : t('Новый клиент')}</h2>
       {form.failure && (
         <p className="alert" role="alert">
           {form.failure}
         </p>
       )}
       <Field
-        label="Имя или название"
+        label={t('Имя или название')}
         name="name"
         defaultValue={customer?.name}
         error={form.errors.name}
       />
       <Field
-        label="Телефон"
+        label={t('Телефон')}
         name="phone"
         type="tel"
         defaultValue={customer?.phone ?? ''}
@@ -48,13 +49,13 @@ export const CustomerForm = ({
         error={form.errors.email}
       />
       <TextArea
-        label="Заметка"
+        label={t('Заметка')}
         name="notes"
         defaultValue={customer?.notes ?? ''}
         error={form.errors.notes}
       />
       <button className="primary" type="submit" disabled={form.pending}>
-        {form.pending ? 'Сохраняем…' : 'Сохранить'}
+        {form.pending ? t('Сохраняем…') : t('Сохранить')}
       </button>
     </form>
   );

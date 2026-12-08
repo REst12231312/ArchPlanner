@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
+import { t } from '../../i18n';
 import { api, ApiError, errorMessage } from '../../services/api';
-import type { Product } from '../catalog/model';
 import type { ProjectDetails } from '../projects/model';
 import { createAutosave, type Snapshot } from './autosave';
 import { fromForm, sameValue, toForm, toValue, type StudioForm, type StudioRoom } from './design';
+import { createHistory, record, redo, undo, type History } from './history';
 import { draftKey, readDraft, writeDraft, type Draft } from './localDraft';
+import { useProducts } from './useProducts';
+import { applyCovering, removeVariant } from './variants';
 
 const classify = (error: unknown) => {
   if (error instanceof ApiError && error.code === 'VERSION_CONFLICT') {
@@ -19,10 +22,13 @@ const classify = (error: unknown) => {
   };
 };
 
-/** Состояние редактора: форма, последнее корректное значение, автосохранение и черновик. */
+/** Состояние редактора: форма с историей, автосохранение, черновик и товары. */
 export const useStudio = (userId: string, room: StudioRoom) => {
   const key = draftKey(userId, room.id);
-  const [form, setForm] = useState(() => toForm(toValue(room)));
+  const [history, setHistory] = useState<History<StudioForm>>(() =>
+    createHistory(toForm(toValue(room))),
+  );
+  const form = history.present;
   const [valid, setValid] = useState(() => toValue(room));
   const [snapshot, setSnapshot] = useState<Snapshot>({
     state: 'saved',
@@ -33,8 +39,14 @@ export const useStudio = (userId: string, room: StudioRoom) => {
     const stored = readDraft(key);
     return stored && !sameValue(stored.value, toValue(room)) ? stored : null;
   });
-  const [product, setProduct] = useState<Product | null>(room.floorProduct);
   const [failure, setFailure] = useState('');
+
+  const floorId = form.floor?.productId;
+  const products = useProducts(
+    [...form.variants, ...(floorId ? [floorId] : [])],
+    room.floorProduct,
+    setFailure,
+  );
 
   const [autosave] = useState(() =>
     createAutosave({
@@ -59,20 +71,6 @@ export const useStudio = (userId: string, room: StudioRoom) => {
     return () => autosave.detach();
   }, [autosave]);
 
-  // Товар на полу может смениться из черновика или после конфликта: догружаем его.
-  const floorId = form.floor?.productId;
-  const current = product && product.id === floorId ? product : null;
-  useEffect(() => {
-    if (!floorId || current) return;
-    let cancelled = false;
-    api<{ product: Product }>(`/products/${floorId}`)
-      .then((r) => !cancelled && setProduct(r.product))
-      .catch((e: unknown) => !cancelled && setFailure(errorMessage(e)));
-    return () => {
-      cancelled = true;
-    };
-  }, [floorId, current]);
-
   const checked = fromForm(form);
   const unsaved = snapshot.state !== 'saved' || !checked.ok;
 
@@ -83,19 +81,22 @@ export const useStudio = (userId: string, room: StudioRoom) => {
     return () => window.removeEventListener('beforeunload', warn);
   }, [unsaved]);
 
-  const update = (next: StudioForm) => {
-    setForm(next);
-    const result = fromForm(next);
+  /** Всё корректное уходит в автосохранение — и новые изменения, и отмена. */
+  const show = (next: History<StudioForm>) => {
+    setHistory(next);
+    const result = fromForm(next.present);
     if (result.ok) {
       setValid(result.value);
       autosave.change(result.value);
     }
   };
 
+  const edit = (next: StudioForm, field = '') => show(record(history, next, field, Date.now()));
+
   const latestRoom = async () => {
     const details = await api<ProjectDetails>(`/projects/${room.projectId}`);
     const latest = details.rooms.find((r) => r.id === room.id) as StudioRoom | undefined;
-    if (!latest) throw new Error('Комната не найдена');
+    if (!latest) throw new Error(t('Комната не найдена'));
     return latest;
   };
 
@@ -112,27 +113,21 @@ export const useStudio = (userId: string, room: StudioRoom) => {
     form,
     errors: checked.ok ? {} : checked.errors,
     valid,
-    product: current,
+    products,
+    product: floorId ? (products[floorId] ?? null) : null,
     snapshot,
     /** Неверный ввод ещё не отправлен, даже если прошлое значение сохранено. */
     state: !checked.ok && snapshot.state === 'saved' ? ('dirty' as const) : snapshot.state,
     invalid: !checked.ok,
     failure,
     draft,
-    change: (patch: Partial<StudioForm>) => update({ ...form, ...patch }),
-    selectProduct: (next: Product | null) => {
-      setProduct(next);
-      update({
-        ...form,
-        floor: next
-          ? {
-              productId: next.id,
-              textureScale: form.floor?.textureScale ?? [1, 1],
-              rotationDeg: form.floor?.rotationDeg ?? 0,
-            }
-          : null,
-      });
-    },
+    canUndo: history.past.length > 0,
+    canRedo: history.future.length > 0,
+    undo: () => show(undo(history)),
+    redo: () => show(redo(history)),
+    change: (patch: Partial<StudioForm>) => edit({ ...form, ...patch }, Object.keys(patch).join()),
+    apply: (productId: string | null) => edit(applyCovering(form, productId)),
+    dropVariant: (productId: string) => edit(removeVariant(form, productId)),
     save: () => void autosave.flush(),
     /** true — всё сохранено на сервере. */
     saveNow: async () => {
@@ -141,7 +136,7 @@ export const useStudio = (userId: string, room: StudioRoom) => {
     },
     restoreDraft: () => {
       if (!draft) return;
-      update(toForm(draft.value));
+      edit(toForm(draft.value));
       setDraft(null);
     },
     discardDraft: () => {
@@ -151,10 +146,12 @@ export const useStudio = (userId: string, room: StudioRoom) => {
     loadLatest: () =>
       resolve((latest) => {
         autosave.reset(toValue(latest), latest.version);
-        setForm(toForm(toValue(latest)));
+        // Чужую версию «отменить» нельзя: история начинается заново.
+        setHistory(createHistory(toForm(toValue(latest))));
         setValid(toValue(latest));
-        setProduct(latest.floorProduct);
       }),
     overwrite: () => resolve((latest) => void autosave.overwrite(latest.version)),
   };
 };
+
+export type Studio = ReturnType<typeof useStudio>;

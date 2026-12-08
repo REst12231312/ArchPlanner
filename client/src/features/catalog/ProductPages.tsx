@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { LoadState } from '../../components/states';
@@ -10,7 +11,7 @@ import { ProductForm } from './ProductForm';
 
 const Back = () => (
   <p>
-    <Link to="/catalog">← Каталог</Link>
+    <Link to="/catalog">{t('← Каталог')}</Link>
   </p>
 );
 
@@ -21,9 +22,9 @@ export const NewProductPage = () => {
   return (
     <div className="page">
       <Back />
-      <h1>Новый товар</h1>
+      <h1>{t('Новый товар')}</h1>
       <ProductForm
-        onSaved={(p) => void navigate(`/catalog/${p.id}`, { state: { notice: 'Товар создан' } })}
+        onSaved={(p) => void navigate(`/catalog/${p.id}`, { state: { notice: t('Товар создан') } })}
       />
     </div>
   );
@@ -31,13 +32,13 @@ export const NewProductPage = () => {
 
 const Details = ({ product }: { product: Product }) => {
   const rows: [string, string | null][] = [
-    ['Категория', CATEGORIES[product.category]],
-    ['Бренд', product.brand],
+    [t('Категория'), CATEGORIES[product.category]],
+    [t('Бренд'), product.brand],
     ['SKU', product.sku],
-    ['Цена', priceLabel(product)],
-    ['Площадь упаковки', product.packAreaM2 ? `${product.packAreaM2} м²` : null],
-    ['Запас по умолчанию', `${product.defaultWastePercent} %`],
-    ['Описание', product.description],
+    [t('Цена'), priceLabel(product)],
+    [t('Площадь упаковки'), product.packAreaM2 ? t('{0} м²', product.packAreaM2) : null],
+    [t('Запас по умолчанию'), `${product.defaultWastePercent} %`],
+    [t('Описание'), product.description],
   ];
   return (
     <>
@@ -50,8 +51,8 @@ const Details = ({ product }: { product: Product }) => {
         ))}
       </dl>
       <div className="preview">
-        {product.image && <img src={product.image.thumbUrl} alt="Фото товара" />}
-        {product.texture && <img src={product.texture.thumbUrl} alt="Текстура" />}
+        {product.image && <img src={product.image.thumbUrl} alt={t('Фото товара')} />}
+        {product.texture && <img src={product.texture.thumbUrl} alt={t('Текстура')} />}
       </div>
     </>
   );
@@ -74,7 +75,7 @@ export const ProductPage = () => {
     setFailure('');
     try {
       await api(`/products/${id}`, { method: 'PATCH', body: { active } });
-      setNotice(active ? 'Товар восстановлен' : 'Товар перемещён в архив');
+      setNotice(active ? t('Товар восстановлен') : t('Товар перемещён в архив'));
       resource.reload();
     } catch (error) {
       setFailure(errorMessage(error));
@@ -90,7 +91,7 @@ export const ProductPage = () => {
       {product && (
         <>
           <h1>
-            {product.name} {!product.active && <span className="badge">В архиве</span>}
+            {product.name} {!product.active && <span className="badge">{t('В архиве')}</span>}
           </h1>
           <p className="success" role="status">
             {notice}
@@ -104,14 +105,14 @@ export const ProductPage = () => {
             <>
               <p>
                 <button type="button" disabled={busy} onClick={() => void toggle(!product.active)}>
-                  {product.active ? 'В архив' : 'Восстановить'}
+                  {product.active ? t('В архив') : t('Восстановить')}
                 </button>
               </p>
               <ProductForm
                 key={product.updatedAt}
                 product={product}
                 onSaved={() => {
-                  setNotice('Изменения сохранены');
+                  setNotice(t('Изменения сохранены'));
                   resource.reload();
                 }}
               />

@@ -8,6 +8,7 @@ export interface Design {
   room: { length: number; width: number; height: number };
   floor: { productId: string; textureScale: [number, number]; rotationDeg: number } | null;
   walls: { color: string };
+  variants: string[];
 }
 
 export interface StudioRoom extends Room {
@@ -29,6 +30,7 @@ export interface StudioForm {
   height: string;
   floor: Design['floor'];
   wallColor: string;
+  variants: string[];
 }
 
 const text = (value: number) => String(value).replace('.', ',');
@@ -45,6 +47,7 @@ export const toForm = ({ name, design }: StudioValue): StudioForm => ({
   height: text(design.room.height),
   floor: design.floor,
   wallColor: design.walls.color,
+  variants: design.variants,
 });
 
 /** Некорректный ввод не превращается в значение и на сервер не отправляется. */
@@ -60,13 +63,14 @@ export const fromForm = (form: StudioForm) => {
       room: { length: lengthM, width: widthM, height: heightM },
       floor: form.floor,
       walls: { color: form.wallColor },
+      variants: form.variants,
     },
   };
   return { ok: true as const, value };
 };
 
 const canonical = ({ name, design }: StudioValue) => {
-  const { room, floor, walls } = design;
+  const { room, floor, walls, variants } = design;
   return JSON.stringify([
     name,
     room.length,
@@ -74,6 +78,7 @@ const canonical = ({ name, design }: StudioValue) => {
     room.height,
     floor && [floor.productId, ...floor.textureScale, floor.rotationDeg],
     walls.color,
+    variants,
   ]);
 };
 

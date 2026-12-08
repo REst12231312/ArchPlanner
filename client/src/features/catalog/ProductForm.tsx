@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useState } from 'react';
 import { Field } from '../../components/Field';
 import { Select } from '../../components/Select';
@@ -40,78 +41,78 @@ export const ProductForm = ({
           {form.failure}
         </p>
       )}
-      <Field label="Название" name="name" defaultValue={product?.name} error={e.name} />
-      <Field label="Бренд" name="brand" defaultValue={product?.brand ?? ''} error={e.brand} />
+      <Field label={t('Название')} name="name" defaultValue={product?.name} error={e.name} />
+      <Field label={t('Бренд')} name="brand" defaultValue={product?.brand ?? ''} error={e.brand} />
       <Field label="SKU" name="sku" defaultValue={product?.sku ?? ''} error={e.sku} />
       <Select
-        label="Категория"
+        label={t('Категория')}
         name="category"
         options={CATEGORIES}
         defaultValue={product?.category ?? 'laminate'}
       />
       <Select
-        label="Единица продажи"
+        label={t('Единица продажи')}
         name="saleUnit"
         options={SALE_UNITS}
         defaultValue={product?.saleUnit ?? 'pack'}
       />
       <Field
-        label="Цена за единицу продажи, ₸"
+        label={t('Цена за единицу продажи, ₸')}
         name="priceMinor"
         inputMode="decimal"
         defaultValue={product ? moneyInput(product.priceMinor) : ''}
         error={e.priceMinor}
       />
       <Field
-        label="Площадь упаковки, м²"
+        label={t('Площадь упаковки, м²')}
         name="packAreaM2"
         inputMode="decimal"
         defaultValue={text(product?.packAreaM2)}
         error={e.packAreaM2}
       />
       <Field
-        label="Запас по умолчанию, %"
+        label={t('Запас по умолчанию, %')}
         name="defaultWastePercent"
         inputMode="decimal"
         defaultValue={text(product?.defaultWastePercent)}
         error={e.defaultWastePercent}
       />
       <TextArea
-        label="Описание"
+        label={t('Описание')}
         name="description"
         defaultValue={product?.description ?? ''}
         error={e.description}
       />
       <FileUpload
-        label="Фото товара"
+        label={t('Фото товара')}
         purpose="image"
         value={image}
         onChange={setImage}
         onBusy={trackUpload}
       />
       <FileUpload
-        label="Текстура пола"
+        label={t('Текстура пола')}
         purpose="texture"
         value={texture}
         onChange={setTexture}
         onBusy={trackUpload}
       />
       <Field
-        label="Ширина фрагмента текстуры, м (необязательно)"
+        label={t('Ширина фрагмента текстуры, м (необязательно)')}
         name="textureWidthM"
         inputMode="decimal"
         defaultValue={text(product?.textureWidthM)}
         error={e.textureWidthM}
       />
       <Field
-        label="Высота фрагмента текстуры, м (необязательно)"
+        label={t('Высота фрагмента текстуры, м (необязательно)')}
         name="textureHeightM"
         inputMode="decimal"
         defaultValue={text(product?.textureHeightM)}
         error={e.textureHeightM}
       />
       <button className="primary" type="submit" disabled={form.pending || uploads > 0}>
-        {form.pending ? 'Сохраняем…' : 'Сохранить'}
+        {form.pending ? t('Сохраняем…') : t('Сохранить')}
       </button>
     </form>
   );

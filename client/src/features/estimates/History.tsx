@@ -1,3 +1,4 @@
+import { locale, t } from '../../i18n';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { LoadState, Pagination, type PageInfo } from '../../components/states';
@@ -17,9 +18,9 @@ export const EstimateHistory = ({ projectId, version }: { projectId: string; ver
 
   return (
     <section>
-      <h2>Сохранённые сметы</h2>
+      <h2>{t('Сохранённые сметы')}</h2>
       <LoadState {...list} />
-      {list.data?.items.length === 0 && <p className="empty">Смет пока нет.</p>}
+      {list.data?.items.length === 0 && <p className="empty">{t('Смет пока нет.')}</p>}
       {list.data?.items.map((estimate) => {
         const open = openId === estimate.id;
         return (
@@ -30,7 +31,7 @@ export const EstimateHistory = ({ projectId, version }: { projectId: string; ver
               onClick={() => setOpenId(open ? '' : estimate.id)}
             >
               № {estimate.version} · {estimate.input.roomName} ·{' '}
-              {new Date(estimate.createdAt).toLocaleString('ru-KZ')} · {estimate.createdByName} ·{' '}
+              {new Date(estimate.createdAt).toLocaleString(locale)} · {estimate.createdByName} ·{' '}
               <strong>{formatMoney(estimate.totalMinor)}</strong>
             </button>
             {open && (
@@ -38,7 +39,7 @@ export const EstimateHistory = ({ projectId, version }: { projectId: string; ver
                 <Breakdown calculation={estimate} />
                 <p>
                   <Link to={`/projects/${projectId}/quote?estimate=${estimate.id}`}>
-                    Создать предложение по этой смете
+                    {t('Создать предложение по этой смете')}
                   </Link>
                 </p>
               </>

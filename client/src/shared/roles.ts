@@ -1,9 +1,10 @@
+import { t } from '../i18n';
 export type Role = 'owner' | 'admin' | 'manager';
 
 export const ROLE_LABELS: Record<Role, string> = {
-  owner: 'Владелец',
-  admin: 'Администратор',
-  manager: 'Менеджер',
+  owner: t('Владелец'),
+  admin: t('Администратор'),
+  manager: t('Менеджер'),
 };
 
 /** Только для отображения кнопок. Права проверяет backend. */

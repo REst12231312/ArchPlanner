@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ROOM_LIMITS as CLIENT_LIMITS } from '../../client/src/shared/room.js';
+import { ROOM_LIMITS as CLIENT_LIMITS } from '../../client/src/shared/roomLimits.js';
 import { ROOM_LIMITS } from '../src/modules/projects/projects.schema.js';
 import { addMember, registerCompany, setupApp } from './helpers.js';
 

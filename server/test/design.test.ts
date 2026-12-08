@@ -50,6 +50,7 @@ const design = (patch: object = {}) => ({
   room: { length: 5, width: 4, height: 2.7 },
   floor: null,
   walls: { color: '#f2f0ea' },
+  variants: [] as string[],
   ...patch,
 });
 
@@ -150,5 +151,46 @@ describe('PUT /rooms/:id/design', () => {
     const { id } = await newRoom();
     const res = await save(id, 1).set('X-CSRF-Token', 'wrong');
     expect(res.status).toBe(403);
+  });
+});
+
+describe('варианты для сравнения', () => {
+  it('сохраняются вместе с комнатой, архивный остаётся, новый архивный не добавляется', async () => {
+    const { project, id } = await newRoom();
+    const [first, second, third] = [await newProduct(), await newProduct(), await newProduct()];
+
+    const res = await save(id, 1, { floor: floor(first), variants: [first, second] });
+    expect(res.status).toBe(200);
+    await a.patch(`/products/${second}`).send({ active: false });
+    await a.patch(`/products/${third}`).send({ active: false });
+
+    expect((await save(id, 2, { floor: floor(first), variants: [second, first] })).status).toBe(
+      200,
+    );
+    const saved = (await a.get(`/projects/${project}`)).body.rooms[0].designJson;
+    expect(saved.variants).toEqual([second, first]);
+    expect((await save(id, 3, { variants: [first, third] })).status).toBe(422);
+  });
+
+  it('без поля variants принимается пустой список', async () => {
+    const { id } = await newRoom();
+    const old: Partial<ReturnType<typeof design>> = design({ walls: { color: '#000000' } });
+    delete old.variants;
+    const res = await a.put(`/rooms/${id}/design`).send({ version: 1, designJson: old });
+    expect(res.body.room.designJson.variants).toEqual([]);
+  });
+
+  it.each([
+    ['не больше шести', Array.from({ length: 7 }, () => randomUUID())],
+    ['без повторов', ['x', 'x'].map(() => '11111111-1111-4111-8111-111111111111')],
+    ['только идентификаторы', ['abc']],
+  ])('%s', async (_name, variants) => {
+    const { id } = await newRoom();
+    expect((await save(id, 1, { variants })).status).toBe(400);
+  });
+
+  it('чужой товар в вариантах не принимается', async () => {
+    const { id } = await newRoom();
+    expect((await save(id, 1, { variants: [await newProduct(b)] })).status).toBe(422);
   });
 });

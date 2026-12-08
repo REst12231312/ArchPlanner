@@ -7,7 +7,14 @@ import { notFound, parseId } from '../../shared/ids.js';
 import { searchTerm, toSearchText } from '../../shared/validation.js';
 import type { AuthContext } from '../auth/session.js';
 import { toDto as toProductDto } from '../products/products.service.js';
-import { type Design, type saveDesignSchema, storedDesign, wallColorOf } from './design.js';
+import {
+  type Design,
+  type saveDesignSchema,
+  storedDesign,
+  variantsOf,
+  wallColorOf,
+} from './design.js';
+import { toSummary, withSummary } from './summary.js';
 import type {
   createProjectSchema,
   createRoomSchema,
@@ -21,6 +28,12 @@ const noProject = 'Проект не найден';
 const noRoom = 'Комната не найдена';
 
 const toDbStatus = (s: ProjectStatus) => s.toUpperCase() as Uppercase<ProjectStatus>;
+
+const SORT = {
+  updated: { updatedAt: 'desc' },
+  created: { createdAt: 'desc' },
+  name: { searchText: 'asc' },
+} as const;
 
 const withRelations = {
   customer: { select: { id: true, name: true, archivedAt: true } },
@@ -64,6 +77,7 @@ const toDesign = (r: RoomRow): Design => {
         }
       : null,
     walls: { color: wallColorOf(r.designJson) },
+    variants: variantsOf(r.designJson),
   };
 };
 
@@ -132,14 +146,17 @@ export const projectsService = (db: Db, auth: AuthContext) => {
       const [rows, total] = await db.$transaction([
         db.project.findMany({
           where,
-          include: withRelations,
-          orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+          include: { ...withRelations, ...withSummary },
+          orderBy: [SORT[q.sort], { id: 'asc' }],
           skip: (q.page - 1) * q.limit,
           take: q.limit,
         }),
         db.project.count({ where }),
       ]);
-      return { items: rows.map(toProject), pageInfo: { page: q.page, limit: q.limit, total } };
+      return {
+        items: rows.map((row) => ({ ...toProject(row), summary: toSummary(row) })),
+        pageInfo: { page: q.page, limit: q.limit, total },
+      };
     },
 
     async get(rawId: unknown) {
@@ -172,6 +189,55 @@ export const projectsService = (db: Db, auth: AuthContext) => {
           },
           include: withRelations,
         });
+        return toProject(project);
+      });
+    },
+
+    /** Копия проекта с комнатой и дизайном. Сметы и предложения — история оригинала. */
+    async duplicate(rawId: unknown) {
+      return db.$transaction(async (tx) => {
+        const source = await find(tx, rawId);
+        if (source.customer.archivedAt) {
+          throw ruleViolation('INVALID_CUSTOMER', 'Клиент не найден или в архиве', 'customerId');
+        }
+        const suffix = ' (копия)';
+        const name = `${source.name.slice(0, 200 - suffix.length)}${suffix}`;
+        const rooms = await tx.room.findMany({
+          where: { projectId: source.id },
+          include: { materials: true },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        });
+        const project = await tx.project.create({
+          data: {
+            companyId,
+            customerId: source.customerId,
+            ownerUserId: auth.userId,
+            name,
+            searchText: toSearchText(name),
+          },
+          include: withRelations,
+        });
+        for (const room of rooms) {
+          await tx.room.create({
+            data: {
+              projectId: project.id,
+              name: room.name,
+              lengthM: room.lengthM,
+              widthM: room.widthM,
+              heightM: room.heightM,
+              designJson: room.designJson as Prisma.InputJsonObject,
+              materials: {
+                create: room.materials.map((m) => ({
+                  surfaceType: m.surfaceType,
+                  productId: m.productId,
+                  textureScaleX: m.textureScaleX,
+                  textureScaleY: m.textureScaleY,
+                  rotationDeg: m.rotationDeg,
+                })),
+              },
+            },
+          });
+        }
         return toProject(project);
       });
     },
@@ -233,12 +299,16 @@ export const projectsService = (db: Db, auth: AuthContext) => {
         if (name === room.name && isDeepStrictEqual(current, design)) return toRoom(room);
 
         const { floor } = design;
-        // Архивный товар можно оставить на полу, но нельзя выбрать заново.
-        if (floor && floor.productId !== current.floor?.productId) {
-          const product = await tx.product.findFirst({
-            where: { id: floor.productId, companyId, active: true },
+        // Архивный товар можно оставить на полу или в вариантах, но нельзя выбрать заново.
+        const known = new Set([current.floor?.productId, ...current.variants]);
+        const added = [...new Set([floor?.productId, ...design.variants])].filter(
+          (productId): productId is string => Boolean(productId) && !known.has(productId),
+        );
+        if (added.length > 0) {
+          const found = await tx.product.count({
+            where: { id: { in: added }, companyId, active: true },
           });
-          if (!product) {
+          if (found !== added.length) {
             throw ruleViolation('INVALID_PRODUCT', 'Товар не найден или в архиве', 'floor');
           }
         }
@@ -251,7 +321,7 @@ export const projectsService = (db: Db, auth: AuthContext) => {
             lengthM: design.room.length,
             widthM: design.room.width,
             heightM: design.room.height,
-            designJson: storedDesign(design.walls.color),
+            designJson: storedDesign(design.walls.color, design.variants),
           },
         });
         if (count !== 1) {

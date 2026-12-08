@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -28,7 +29,7 @@ interface ErrorBody {
 const fieldsOf = (details: unknown): Record<string, string> =>
   Array.isArray(details)
     ? Object.fromEntries(
-        (details as { path: string; message: string }[]).map((d) => [d.path, d.message]),
+        (details as { path: string; message: string }[]).map((d) => [d.path, t(d.message)]),
       )
     : {};
 
@@ -51,7 +52,7 @@ export const api = async <T>(
       ...(body !== undefined && { body: body instanceof Blob ? body : JSON.stringify(body) }),
     });
   } catch {
-    throw new ApiError(0, 'NETWORK', 'Нет связи с сервером. Проверьте подключение.');
+    throw new ApiError(0, 'NETWORK', t('Нет связи с сервером. Проверьте подключение.'));
   }
 
   if (response.status === 204) return undefined as T;
@@ -63,10 +64,10 @@ export const api = async <T>(
   throw new ApiError(
     response.status,
     error?.code ?? 'UNKNOWN',
-    error?.message ?? 'Сервер недоступен. Повторите позже.',
+    error?.message ?? t('Сервер недоступен. Повторите позже.'),
     fieldsOf(error?.details),
   );
 };
 
 export const errorMessage = (error: unknown) =>
-  error instanceof ApiError ? error.message : 'Что-то пошло не так';
+  error instanceof ApiError ? t(error.message) : t('Что-то пошло не так');

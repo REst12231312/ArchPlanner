@@ -1,18 +1,16 @@
+import { t } from '../i18n';
 import { z } from 'zod';
 
-/** Диапазоны предварительные (ТЗ 3.4): подтвердить UX/техническими тестами. */
-export const ROOM_LIMITS = {
-  length: { min: 0.5, max: 50 },
-  width: { min: 0.5, max: 50 },
-  height: { min: 1.5, max: 8 },
-} as const;
+import { ROOM_LIMITS } from './roomLimits';
+
+export { ROOM_LIMITS };
 
 const dimension = ({ min, max }: { min: number; max: number }) =>
   z
-    .number({ error: 'Введите число' })
-    .min(min, `Минимум ${min} м`)
-    .max(max, `Максимум ${max} м`)
-    .multipleOf(0.001, 'Точность — до миллиметра');
+    .number({ error: t('Введите число') })
+    .min(min, t('Минимум {0} м', min))
+    .max(max, t('Максимум {0} м', max))
+    .multipleOf(0.001, t('Точность — до миллиметра'));
 
 export const roomSchema = z.object({
   length: dimension(ROOM_LIMITS.length),

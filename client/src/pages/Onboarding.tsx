@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { Link } from 'react-router';
 import type { PageInfo } from '../components/states';
 import { useResource } from '../components/useResource';
@@ -22,27 +23,27 @@ export const Onboarding = () => {
       ? [
           {
             to: '/settings',
-            text: 'Заполнить реквизиты для PDF',
+            text: t('Заполнить реквизиты для PDF'),
             done: company.data.company.missingForQuote.length === 0,
           },
         ]
       : []),
     ...(canManageCatalog(role)
-      ? [{ to: '/catalog', text: 'Добавить товары', done: products.data.pageInfo.total > 0 }]
+      ? [{ to: '/catalog', text: t('Добавить товары'), done: products.data.pageInfo.total > 0 }]
       : []),
-    { to: '/customers', text: 'Добавить клиента', done: customers.data.pageInfo.total > 0 },
-    { to: '/projects', text: 'Создать проект', done: projects.data.pageInfo.total > 0 },
+    { to: '/customers', text: t('Добавить клиента'), done: customers.data.pageInfo.total > 0 },
+    { to: '/projects', text: t('Создать проект'), done: projects.data.pageInfo.total > 0 },
   ];
   if (steps.every((step) => step.done)) return null;
 
   return (
     <section className="empty onboarding">
-      <h2>С чего начать</h2>
+      <h2>{t('С чего начать')}</h2>
       <ol>
         {steps.map((step) => (
           <li key={step.to}>
             {step.done ? <s>{step.text}</s> : <Link to={step.to}>{step.text}</Link>}
-            {step.done && ' — готово'}
+            {step.done && t(' — готово')}
           </li>
         ))}
       </ol>

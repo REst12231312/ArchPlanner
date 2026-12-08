@@ -55,8 +55,14 @@ export const authRouter = (db: Db, sessions: Sessions, limits: RateLimits) => {
         .slice(0, 254),
   });
 
-  const signIn = async (req: Request, res: Response, memberId: string, status: number) => {
-    const csrfToken = await sessions.start(req, res, memberId);
+  const signIn = async (
+    req: Request,
+    res: Response,
+    memberId: string,
+    status: number,
+    remember = false,
+  ) => {
+    const csrfToken = await sessions.start(req, res, memberId, remember);
     const member = await db.companyMember.findUniqueOrThrow({
       where: { id: memberId },
       include: { user: true, company: true },
@@ -77,8 +83,8 @@ export const authRouter = (db: Db, sessions: Sessions, limits: RateLimits) => {
   });
 
   router.post('/auth/login', loginByIp, loginByEmail, async (req, res) => {
-    const memberId = await authenticate(db, loginSchema.parse(req.body));
-    await signIn(req, res, memberId, 200);
+    const input = loginSchema.parse(req.body);
+    await signIn(req, res, await authenticate(db, input), 200, input.remember);
   });
 
   router.post('/auth/logout', async (req, res) => {

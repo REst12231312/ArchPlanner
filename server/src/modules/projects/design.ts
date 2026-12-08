@@ -4,6 +4,7 @@ import { dimension, ROOM_LIMITS } from './projects.schema.js';
 
 export const SCALE_LIMITS = { min: 0.25, max: 4 } as const;
 export const DEFAULT_WALL_COLOR = '#f2f0ea';
+export const MAX_VARIANTS = 6;
 
 const scale = z.number().min(SCALE_LIMITS.min).max(SCALE_LIMITS.max).multipleOf(0.01);
 
@@ -31,6 +32,12 @@ export const designSchema = z.strictObject({
     })
     .nullable(),
   walls,
+  /** Покрытия для сравнения с клиентом; на полу и в смете — только floor. */
+  variants: z
+    .array(z.uuid())
+    .max(MAX_VARIANTS)
+    .refine((ids) => new Set(ids).size === ids.length, 'Варианты не должны повторяться')
+    .default([]),
 });
 
 export const saveDesignSchema = z.strictObject({
@@ -42,11 +49,17 @@ export const saveDesignSchema = z.strictObject({
 export type Design = z.infer<typeof designSchema>;
 
 /** В Room.designJson лежат только настройки без собственных колонок и таблиц. */
-export const storedDesign = (color = DEFAULT_WALL_COLOR) => ({
+export const storedDesign = (color = DEFAULT_WALL_COLOR, variants: string[] = []) => ({
   schemaVersion: 1,
   units: 'm',
   walls: { color },
+  variants,
 });
+
+export const variantsOf = (stored: unknown): string[] => {
+  const parsed = z.object({ variants: z.array(z.uuid()) }).safeParse(stored);
+  return parsed.success ? parsed.data.variants : [];
+};
 
 export const wallColorOf = (stored: unknown): string => {
   const parsed = z.object({ walls }).safeParse(stored);

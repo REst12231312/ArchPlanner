@@ -18,6 +18,7 @@ const schema = z.object({
         })
         .nullable(),
       walls: z.object({ color: z.string() }),
+      variants: z.array(z.string()).default([]),
     }),
   }),
 });

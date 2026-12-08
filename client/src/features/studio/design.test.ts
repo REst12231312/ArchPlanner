@@ -9,6 +9,7 @@ const value: StudioValue = {
     room: { length: 5, width: 4, height: 2.7 },
     floor: { productId: 'p', textureScale: [1, 1], rotationDeg: 0 },
     walls: { color: '#f2f0ea' },
+    variants: ['p'],
   },
 };
 

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { formatMoney } from '../../shared/money';
 import { decimal, type Calculation } from './model';
 
@@ -9,21 +10,26 @@ export const Breakdown = ({ calculation }: { calculation: Calculation }) => {
   const packs = item.unit === 'pack';
 
   const rows: [string, string][] = [
-    ['Товар', [item.product.name, item.product.sku].filter(Boolean).join(' · ')],
+    [t('Товар'), [item.product.name, item.product.sku].filter(Boolean).join(' · ')],
     [
-      'Площадь пола',
-      `${decimal(input.lengthM)} × ${decimal(input.widthM)} м = ${decimal(input.areaM2)} м²`,
+      t('Площадь пола'),
+      t(
+        '{0} × {1} м = {2} м²',
+        decimal(input.lengthM),
+        decimal(input.widthM),
+        decimal(input.areaM2),
+      ),
     ],
-    ['Запас', `${decimal(input.wastePercent)} %${input.wasteOverridden ? ' (изменён)' : ''}`],
-    ['Площадь с запасом', `${decimal(input.areaWithWasteM2)} м²`],
+    [t('Запас'), `${decimal(input.wastePercent)} %${input.wasteOverridden ? t(' (изменён)') : ''}`],
+    [t('Площадь с запасом'), t('{0} м²', decimal(input.areaWithWasteM2))],
     ...(packs
       ? ([
-          ['Площадь упаковки', `${decimal(item.product.packAreaM2 ?? '')} м²`],
-          ['Упаковок (округлено вверх)', String(item.packCount)],
-          ['Фактическое покрытие', `${decimal(input.coverageM2 ?? '')} м²`],
+          [t('Площадь упаковки'), t('{0} м²', decimal(item.product.packAreaM2 ?? ''))],
+          [t('Упаковок (округлено вверх)'), String(item.packCount)],
+          [t('Фактическое покрытие'), t('{0} м²', decimal(input.coverageM2 ?? ''))],
         ] as [string, string][])
       : []),
-    [packs ? 'Цена за упаковку' : 'Цена за м²', formatMoney(item.priceMinor)],
+    [packs ? t('Цена за упаковку') : t('Цена за м²'), formatMoney(item.priceMinor)],
   ];
 
   return (
@@ -37,9 +43,9 @@ export const Breakdown = ({ calculation }: { calculation: Calculation }) => {
         ))}
       </dl>
       <p className="total">
-        Итого: <strong>{formatMoney(totalMinor)}</strong>
+        {t('Итого:')} <strong>{formatMoney(totalMinor)}</strong>
       </p>
-      <p className="hint">Без НДС, скидок, доставки, монтажа и учёта подрезки.</p>
+      <p className="hint">{t('Без НДС, скидок, доставки, монтажа и учёта подрезки.')}</p>
     </>
   );
 };

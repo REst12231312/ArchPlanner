@@ -1,0 +1,379 @@
+/* Главная, карточки проектов, диалоги и уведомления. */
+@layer components {
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    color: #fff;
+    background:
+      radial-gradient(80% 140% at 100% 0%, rgb(0 180 240 / 45%), transparent 60%),
+      linear-gradient(135deg, var(--color-ink), var(--color-slate-deep));
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lift);
+  }
+  .hero h1 {
+    margin-bottom: 4px;
+  }
+  .hero p {
+    margin: 0;
+    color: #c4d2de;
+  }
+  button.action {
+    width: auto;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    padding: 0;
+    margin: 0 0 24px;
+    list-style: none;
+  }
+  .stat {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+  }
+  .stat svg {
+    color: var(--color-cyan-ink);
+  }
+  .stat span,
+  .stat small {
+    color: var(--color-muted);
+  }
+  .stat strong {
+    font-family: var(--font-display);
+    font-size: 28px;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    margin-top: 24px;
+  }
+  @media (max-width: 900px) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .panel {
+    padding: 20px;
+    margin-bottom: 16px;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+  }
+  .panel h2 {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .feed,
+  .legend,
+  .mini-catalog {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  .feed li {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .feed li:last-child {
+    border-bottom: 0;
+  }
+  .feed svg {
+    flex: none;
+    margin-top: 3px;
+    color: var(--color-cyan-ink);
+  }
+  .feed small,
+  .mini-catalog small {
+    display: block;
+    color: var(--color-muted);
+  }
+  .pipeline {
+    display: flex;
+    gap: 3px;
+    height: 10px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    border-radius: 99px;
+  }
+  .legend {
+    display: grid;
+    gap: 4px;
+  }
+  .legend i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    border-radius: 3px;
+  }
+  .pipeline .status-draft,
+  .legend .status-draft {
+    background: #a9b9c7;
+  }
+  .pipeline .status-estimated,
+  .legend .status-estimated {
+    background: #6fd0f5;
+  }
+  .pipeline .status-proposal_sent,
+  .legend .status-proposal_sent {
+    background: #00b4f0;
+  }
+  .pipeline .status-won,
+  .legend .status-won {
+    background: #2fa874;
+  }
+  .pipeline .status-lost,
+  .legend .status-lost {
+    background: #d98b92;
+  }
+  .badge.status-estimated,
+  .badge.status-proposal_sent {
+    color: var(--color-cyan-ink);
+    background: var(--color-sky);
+    border-color: rgb(0 180 240 / 35%);
+  }
+  .badge.status-won {
+    color: var(--color-success);
+    background: var(--color-success-soft);
+    border-color: transparent;
+  }
+  .badge.status-lost {
+    color: var(--color-danger);
+    background: var(--color-danger-soft);
+    border-color: transparent;
+  }
+  .mini-catalog a {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 6px;
+    color: inherit;
+    border-radius: var(--radius-sm);
+  }
+  .mini-catalog a:hover {
+    text-decoration: none;
+    background: var(--color-sky);
+  }
+  .mini-catalog img,
+  .mini-catalog .swatch {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Карточки проектов */
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+    padding: 0;
+    margin: 0 0 20px;
+    list-style: none;
+  }
+  .project-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    animation: var(--animate-rise);
+    transition:
+      transform 160ms,
+      box-shadow 160ms,
+      border-color 160ms;
+  }
+  .project-card:hover {
+    border-color: var(--color-cyan);
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-2px);
+  }
+  .room-preview,
+  .preview-empty {
+    display: block;
+    width: 100%;
+    height: 150px;
+    background: radial-gradient(120% 100% at 50% 0%, #fff, #e3ebf1);
+  }
+  .preview-empty {
+    background:
+      repeating-linear-gradient(135deg, transparent 0 11px, rgb(14 26 36 / 5%) 11px 12px),
+      var(--color-mist);
+  }
+  .project-card .body {
+    flex: 1;
+    padding: 14px 16px 4px;
+  }
+  .project-card h3 {
+    margin: 8px 0 0;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+  .project-card h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .stretched::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+  .project-card p {
+    margin: 0 0 4px;
+  }
+  .material-line {
+    color: var(--color-slate-soft);
+  }
+  .amount {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .amount small {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+  .project-card footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px 10px 16px;
+    border-top: 1px solid var(--color-line);
+  }
+  .card-tools {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 2px;
+    align-items: center;
+  }
+  .icon-actions {
+    display: inline-flex;
+    gap: 2px;
+  }
+  .card-tools a,
+  .icon-actions button {
+    display: inline-grid;
+    place-content: center;
+    width: 32px;
+    min-height: 32px;
+    height: 32px;
+    padding: 0;
+    color: var(--color-muted);
+    border: 0;
+    border-radius: var(--radius-sm);
+  }
+  .card-tools a:hover,
+  .icon-actions button:hover:not(:disabled) {
+    color: var(--color-ink);
+    background: var(--color-sky);
+  }
+  .segmented {
+    display: inline-flex;
+    gap: 2px;
+  }
+  .segmented button[aria-pressed='true'] {
+    color: #fff;
+    background: var(--color-slate-deep);
+    border-color: var(--color-slate-deep);
+  }
+
+  /* Диалоги и уведомления */
+  .dialog {
+    width: min(460px, calc(100vw - 32px));
+    padding: 26px;
+    margin: auto;
+    border: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lift);
+    animation: var(--animate-rise);
+  }
+  .dialog::backdrop {
+    background: rgb(5 8 11 / 55%);
+    backdrop-filter: blur(3px);
+  }
+  .dialog .card {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .dialog-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    min-height: 34px;
+    padding: 0;
+    border: 0;
+  }
+  .dialog-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 18px;
+  }
+  button.danger {
+    font-weight: 600;
+    color: #fff;
+    background: var(--color-danger);
+    border-color: transparent;
+  }
+  button.danger:hover:not(:disabled) {
+    background: #8f1c27;
+  }
+  .toasts {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 50;
+    display: grid;
+    gap: 8px;
+    max-width: min(380px, calc(100vw - 40px));
+  }
+  .toast {
+    padding: 12px 18px;
+    margin: 0;
+    font-weight: 500;
+    color: #fff;
+    background: var(--color-slate-deep);
+    border-left: 4px solid #2fa874;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lift);
+    animation: var(--animate-rise);
+  }
+  .toast.error {
+    border-left-color: #ff8b94;
+  }
+}

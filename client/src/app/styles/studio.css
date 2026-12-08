@@ -1,0 +1,364 @@
+/* Room Designer: тёмная рамка инструмента вокруг большой светлой сцены. */
+@layer components {
+  .studio {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 14px;
+    color: #c4d2de;
+    background: var(--color-slate-deep);
+  }
+  .toolbar .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .save-state {
+    margin-right: auto;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #6fe0a8;
+  }
+  .save-state.dirty,
+  .save-state.saving {
+    color: #ffcf70;
+  }
+  .save-state.error,
+  .save-state.conflict {
+    color: #ff9aa2;
+  }
+  .tool-group {
+    display: flex;
+    gap: 6px;
+  }
+  .toolbar button {
+    color: #e5eef5;
+    background: var(--color-slate-soft);
+    border-color: rgb(255 255 255 / 10%);
+  }
+  .toolbar button:hover:not(:disabled) {
+    background: #223a4d;
+    border-color: var(--color-cyan);
+  }
+  .toolbar button:disabled {
+    color: #7f93a5;
+    background: transparent;
+  }
+  .toolbar button[aria-pressed='true'] {
+    color: var(--color-cyan);
+    border-color: rgb(0 180 240 / 55%);
+  }
+  .toolbar button.accent:not(:disabled) {
+    font-weight: 600;
+    color: var(--color-ink);
+    background: var(--color-cyan);
+    border-color: transparent;
+  }
+
+  .notices {
+    padding: 0 14px;
+  }
+  .notices > * {
+    margin-top: 10px;
+  }
+
+  .workspace {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  .studio aside {
+    flex: none;
+    min-height: 0;
+    padding: 16px;
+    overflow: auto;
+    background: #fff;
+    animation: var(--animate-rise);
+  }
+  .studio-left {
+    width: 272px;
+    border-right: 1px solid var(--color-line);
+  }
+  .studio-right {
+    width: 280px;
+    border-left: 1px solid var(--color-line);
+  }
+  .stage {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .scene {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    background: radial-gradient(120% 100% at 50% 0%, #fff 0%, #e6edf2 55%, #cfdae3 100%);
+  }
+  .scene .plan {
+    height: 100%;
+    max-height: 100%;
+  }
+  .views {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    background: rgb(14 26 36 / 82%);
+    border-radius: 99px;
+    backdrop-filter: blur(8px);
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .views button {
+    min-height: 30px;
+    padding: 3px 12px;
+    font-size: 12.5px;
+    color: #dbe7f0;
+    background: transparent;
+    border: 0;
+    border-radius: 99px;
+  }
+  .views button:hover:not(:disabled) {
+    background: rgb(255 255 255 / 12%);
+  }
+  .views button[aria-pressed='true'] {
+    color: var(--color-ink);
+    background: var(--color-cyan);
+  }
+  .controls,
+  .overlay,
+  .plan-caption {
+    position: absolute;
+    left: 12px;
+    padding: 5px 12px;
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-slate-soft);
+    pointer-events: none;
+    background: rgb(255 255 255 / 85%);
+    border-radius: 99px;
+    backdrop-filter: blur(6px);
+  }
+  .controls,
+  .plan-caption {
+    bottom: 12px;
+  }
+  .overlay {
+    top: 60px;
+  }
+
+  /* Каталог в редакторе */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 4px;
+  }
+  .chips button {
+    min-height: 28px;
+    padding: 2px 10px;
+    font-size: 12px;
+    border-radius: 99px;
+  }
+  .chips button[aria-pressed='true'] {
+    color: #fff;
+    background: var(--color-slate-deep);
+    border-color: var(--color-slate-deep);
+  }
+  .swatches {
+    display: grid;
+    gap: 10px;
+    padding: 0;
+    margin: 12px 0;
+    list-style: none;
+  }
+  .material {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+    padding: 8px;
+    text-align: left;
+    border-radius: var(--radius-md);
+  }
+  .material:hover:not(:disabled) {
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-1px);
+  }
+  .material[aria-pressed='true'] {
+    border-color: var(--color-cyan);
+    box-shadow: 0 0 0 2px var(--color-cyan);
+  }
+  .material > img,
+  .material > .swatch {
+    width: 100%;
+    height: 92px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+  .swatch {
+    display: block;
+    background: repeating-linear-gradient(0deg, #cfc8bc 0 17px, #c2baac 17px 18px);
+  }
+  .material-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .material-text strong {
+    font-weight: 600;
+  }
+  .material-text small {
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+
+  /* Итог справа */
+  .summary {
+    padding: 14px;
+    margin-bottom: 18px;
+    background: var(--color-sky);
+    border: 1px solid rgb(0 180 240 / 28%);
+    border-radius: var(--radius-md);
+  }
+  .summary p {
+    margin-bottom: 4px;
+  }
+
+  /* Варианты под сценой */
+  .variants {
+    padding: 10px 14px;
+    overflow-x: auto;
+    background: #fff;
+    border-top: 1px solid var(--color-line);
+  }
+  .variants > p {
+    margin: 0;
+  }
+  .variants ul {
+    display: flex;
+    gap: 10px;
+    padding: 2px;
+    margin: 0;
+    list-style: none;
+  }
+  .variants li {
+    position: relative;
+    flex: none;
+  }
+  .variant {
+    justify-content: flex-start;
+    gap: 10px;
+    min-width: 200px;
+    max-width: 260px;
+    padding: 6px 34px 6px 6px;
+    text-align: left;
+    border-radius: var(--radius-md);
+  }
+  .variants li.selected .variant {
+    border-color: var(--color-cyan);
+    box-shadow: 0 0 0 2px var(--color-cyan);
+  }
+  .variant img,
+  .variant .swatch {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+  .variant > span:last-child {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.35;
+  }
+  .variant .name {
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .variants .remove {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    min-height: 24px;
+    width: 24px;
+    padding: 0;
+    border: 0;
+  }
+
+  /* Показ клиенту: крупные карточки вариантов, никаких панелей */
+  .presenting .variant {
+    min-width: 260px;
+    padding-right: 12px;
+    font-size: 16px;
+  }
+  .presenting .variant img,
+  .presenting .variant .swatch {
+    width: 64px;
+    height: 64px;
+  }
+  .presenting .controls {
+    display: none;
+  }
+  /* Клиенту не нужны меню и имя сотрудника. */
+  .shell:has(.presenting) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .shell:has(.presenting) > .sidebar,
+  .shell:has(.presenting) > .mobilebar {
+    display: none;
+  }
+
+  /* Планшет и телефон: панели выдвигаются поверх сцены. */
+  @media (max-width: 1099px) {
+    .studio aside {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 10;
+      width: min(300px, 86vw);
+      box-shadow: var(--shadow-lift);
+    }
+    .studio-left {
+      left: 0;
+    }
+    .studio-right {
+      right: 0;
+    }
+    .controls {
+      display: none;
+    }
+  }
+  @media (max-width: 640px) {
+    .views {
+      right: 8px;
+      left: 8px;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      transform: none;
+    }
+  }
+}

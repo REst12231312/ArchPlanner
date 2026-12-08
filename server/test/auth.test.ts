@@ -141,3 +141,27 @@ describe('rate limit', () => {
     await limited.db.$disconnect();
   });
 });
+
+describe('«Запомнить меня»', () => {
+  const lifetimeDays = async (userId: string) => {
+    const session = await db.session.findFirstOrThrow({
+      where: { member: { userId } },
+      orderBy: { createdAt: 'desc' },
+    });
+    return Math.round((session.expiresAt.getTime() - session.createdAt.getTime()) / 86_400_000);
+  };
+
+  it.each([
+    [true, 30, true],
+    [false, 1, false],
+  ])('remember=%s: сессия %i дн.', async (remember, days, persistent) => {
+    const owner = await registerCompany(app);
+    const res = await post(app, '/auth/login').send({
+      email: owner.email,
+      password: PASSWORD,
+      remember,
+    });
+    expect(await lifetimeDays(owner.body.user.id)).toBe(days);
+    expect(String(res.headers['set-cookie']).includes('Max-Age')).toBe(persistent);
+  });
+});

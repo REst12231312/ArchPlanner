@@ -1,3 +1,4 @@
+import { locale } from '../i18n';
 /** Деньги хранятся и передаются целыми тиынами; строка ввода разбирается без float-арифметики. */
 export const parseMoney = (raw: string): number => {
   const match = /^(\d{1,10})(?:[.,](\d{1,2}))?$/.exec(raw.replace(/\s/g, ''));
@@ -11,8 +12,8 @@ export const moneyInput = (minor: number) => {
   return tiyn ? `${tenge},${String(tiyn).padStart(2, '0')}` : String(tenge);
 };
 
-export const formatMoney = (minor: number, locale = 'ru-KZ') =>
-  new Intl.NumberFormat(locale, {
+export const formatMoney = (minor: number, language = locale) =>
+  new Intl.NumberFormat(language, {
     style: 'currency',
     currency: 'KZT',
     currencyDisplay: 'narrowSymbol',

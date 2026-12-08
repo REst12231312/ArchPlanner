@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Field } from '../../components/Field';
@@ -37,7 +38,8 @@ const Calculator = (props: {
   if (!product) {
     return (
       <p className="empty">
-        На полу не выбрано покрытие. <Link to={`/projects/${project.id}/studio`}>Выбрать</Link>
+        {t('На полу не выбрано покрытие.')}{' '}
+        <Link to={`/projects/${project.id}/studio`}>{t('Выбрать')}</Link>
       </p>
     );
   }
@@ -52,7 +54,7 @@ const Calculator = (props: {
         method: 'POST',
         body: request,
       });
-      setNotice(`Смета № ${estimate.version} сохранена`);
+      setNotice(t('Смета № {0} сохранена', estimate.version));
       setSavedId(estimate.id);
       props.onSaved();
     } catch (error) {
@@ -66,26 +68,29 @@ const Calculator = (props: {
   return (
     <section className="card wide">
       <Field
-        label="Запас, %"
+        label={t('Запас, %')}
         inputMode="decimal"
         value={waste}
         disabled={busy}
-        error={wastePercent === null ? `Число от 0 до ${WASTE_MAX}` : undefined}
+        error={wastePercent === null ? t('Число от 0 до {0}', WASTE_MAX) : undefined}
         onChange={(e) => {
           setWaste(e.target.value);
           setNotice('');
         }}
       />
       <p className="hint">
-        По умолчанию у товара: {decimal(String(product.defaultWastePercent))} %. Покрытие и размеры
-        меняются в <Link to={`/projects/${project.id}/studio`}>Room Studio</Link>.
+        {t('По умолчанию у товара:')} {decimal(String(product.defaultWastePercent))}{' '}
+        {t('%. Покрытие и размеры меняются в')}{' '}
+        <Link to={`/projects/${project.id}/studio`}>Room Studio</Link>.
       </p>
       <LoadState {...preview} />
       {preview.data && <Breakdown calculation={preview.data} />}
       <p className="success" role="status">
         {notice}{' '}
         {notice && (
-          <Link to={`/projects/${project.id}/quote?estimate=${savedId}`}>Создать предложение</Link>
+          <Link to={`/projects/${project.id}/quote?estimate=${savedId}`}>
+            {t('Создать предложение')}
+          </Link>
         )}
       </p>
       {failure && (
@@ -94,7 +99,7 @@ const Calculator = (props: {
         </p>
       )}
       {project.archivedAt ? (
-        <p>Проект в архиве: новые сметы не сохраняются.</p>
+        <p>{t('Проект в архиве: новые сметы не сохраняются.')}</p>
       ) : (
         <button
           className="primary"
@@ -102,7 +107,7 @@ const Calculator = (props: {
           disabled={busy || !preview.data}
           onClick={() => void save()}
         >
-          {busy ? 'Сохраняем…' : 'Сохранить смету'}
+          {busy ? t('Сохраняем…') : t('Сохранить смету')}
         </button>
       )}
     </section>
@@ -119,11 +124,14 @@ export const EstimatePage = () => {
   return (
     <div className="page">
       <p>
-        <Link to={`/projects/${id}`}>← К проекту</Link>
+        <Link to={`/projects/${id}`}>{t('← К проекту')}</Link>
       </p>
-      <h1>Смета{project && `: ${project.name}`}</h1>
+      <h1>
+        {t('Смета')}
+        {project && `: ${project.name}`}
+      </h1>
       <LoadState {...resource} />
-      {project && !room && <p className="empty">Сначала создайте комнату в проекте.</p>}
+      {project && !room && <p className="empty">{t('Сначала создайте комнату в проекте.')}</p>}
       {project && room && (
         <>
           <Calculator

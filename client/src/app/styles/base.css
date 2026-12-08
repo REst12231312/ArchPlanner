@@ -1,0 +1,58 @@
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-ink);
+    background: var(--color-mist);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  h1 {
+    margin: 0 0 20px;
+    font-size: 28px;
+    line-height: 1.2;
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 16px;
+  }
+  p {
+    margin: 0 0 12px;
+  }
+  a {
+    color: var(--color-cyan-ink);
+    text-decoration: none;
+    text-underline-offset: 3px;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  /* Ссылка внутри текста отличается не только цветом. */
+  p a:not([class]) {
+    text-decoration: underline;
+  }
+  ol {
+    padding-left: 20px;
+    list-style: decimal;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}

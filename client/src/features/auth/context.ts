@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { createContext, useContext } from 'react';
 import type { Role } from '../../shared/roles';
 
@@ -27,12 +28,12 @@ export const AuthContext = createContext<Auth | null>(null);
 
 export const useAuth = () => {
   const auth = useContext(AuthContext);
-  if (!auth) throw new Error('useAuth вне AuthProvider');
+  if (!auth) throw new Error(t('useAuth вне AuthProvider'));
   return auth;
 };
 
 export const useProfile = () => {
   const { state } = useAuth();
-  if (state.status !== 'authenticated') throw new Error('Нет активной сессии');
+  if (state.status !== 'authenticated') throw new Error(t('Нет активной сессии'));
   return state.profile;
 };

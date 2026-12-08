@@ -45,6 +45,7 @@ export const projectQuerySchema = paginationSchema.extend({
   status: z.enum([...PROJECT_STATUSES, 'open', 'all']).default('all'),
   archived: z.enum(['false', 'true']).default('false'),
   customerId: z.uuid().optional(),
+  sort: z.enum(['updated', 'created', 'name']).default('updated'),
 });
 
 const roomFields = {

@@ -1,21 +1,32 @@
+import { t } from '../i18n';
 export interface PageInfo {
   page: number;
   limit: number;
   total: number;
 }
 
+/** Заглушка на месте будущего содержимого; для программ чтения с экрана — текст. */
+export const Skeleton = () => (
+  <div className="skeleton" role="status">
+    <span className="sr-only">{t('Загрузка…')}</span>
+    <i />
+    <i />
+    <i />
+  </div>
+);
+
 export const LoadState = (props: {
   loading: boolean;
   error: string | undefined;
   reload: () => void;
 }) => {
-  if (props.loading) return <p role="status">Загрузка…</p>;
+  if (props.loading) return <Skeleton />;
   if (!props.error) return null;
   return (
     <p className="alert" role="alert">
       {props.error}{' '}
       <button type="button" onClick={props.reload}>
-        Повторить
+        {t('Повторить')}
       </button>
     </p>
   );
@@ -33,11 +44,11 @@ export const Pagination = ({
   return (
     <p>
       <button type="button" disabled={info.page <= 1} onClick={() => onPage(info.page - 1)}>
-        Назад
+        {t('Назад')}
       </button>{' '}
-      {info.page} из {pages}{' '}
+      {info.page} {t('из')} {pages}{' '}
       <button type="button" disabled={info.page >= pages} onClick={() => onPage(info.page + 1)}>
-        Далее
+        {t('Далее')}
       </button>
     </p>
   );

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { z } from 'zod';
 import { email, name } from '../../shared/forms';
 
@@ -17,7 +18,7 @@ export const customerFormSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^(\+?[\d\s()-]{5,31})?$/, 'Некорректный телефон'),
+    .regex(/^(\+?[\d\s()-]{5,31})?$/, t('Некорректный телефон')),
   email: z.union([z.literal(''), email]),
   notes: z.string().max(2000),
 });

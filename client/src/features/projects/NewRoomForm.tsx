@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { Field } from '../../components/Field';
@@ -7,16 +8,16 @@ import { FloorPlan } from './FloorPlan';
 import { checkDraft, type RoomDraft } from './roomDraft';
 
 const FIELDS: { key: keyof RoomDraft; label: string }[] = [
-  { key: 'name', label: 'Название комнаты' },
-  { key: 'length', label: 'Длина, м' },
-  { key: 'width', label: 'Ширина, м' },
-  { key: 'height', label: 'Высота, м' },
+  { key: 'name', label: t('Название комнаты') },
+  { key: 'length', label: t('Длина, м') },
+  { key: 'width', label: t('Ширина, м') },
+  { key: 'height', label: t('Высота, м') },
 ];
 
 export const NewRoomForm = ({ projectId }: { projectId: string }) => {
   const navigate = useNavigate();
   const [draft, setDraft] = useState<RoomDraft>({
-    name: 'Комната',
+    name: t('Комната'),
     length: '',
     width: '',
     height: '',
@@ -47,7 +48,7 @@ export const NewRoomForm = ({ projectId }: { projectId: string }) => {
   return (
     <div className="room">
       <form className="card" onSubmit={submit} noValidate>
-        <h2>Новая комната</h2>
+        <h2>{t('Новая комната')}</h2>
         {failure && (
           <p className="alert" role="alert">
             {failure}
@@ -64,14 +65,14 @@ export const NewRoomForm = ({ projectId }: { projectId: string }) => {
           />
         ))}
         <button className="primary" type="submit" disabled={pending}>
-          {pending ? 'Создаём…' : 'Создать комнату'}
+          {pending ? t('Создаём…') : t('Создать комнату')}
         </button>
       </form>
-      <section className="planbox" aria-label="2D-план">
+      <section className="planbox" aria-label={t('2D-план')}>
         {length > 0 && width > 0 && length <= 50 && width <= 50 ? (
           <FloorPlan length={length} width={width} />
         ) : (
-          <p className="empty">Введите размеры, чтобы увидеть план.</p>
+          <p className="empty">{t('Введите размеры, чтобы увидеть план.')}</p>
         )}
       </section>
     </div>

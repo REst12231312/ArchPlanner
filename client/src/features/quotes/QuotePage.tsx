@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { LoadState, type PageInfo } from '../../components/states';
@@ -22,19 +23,23 @@ const Warnings = (props: { estimate: Estimate; roomVersion: number | undefined }
   const warnings = [
     props.roomVersion !== undefined &&
       props.roomVersion !== props.estimate.input.roomVersion &&
-      'Комнату изменили после этой сметы.',
+      t('Комнату изменили после этой сметы.'),
     current &&
       item &&
       current.priceMinor !== item.priceMinor &&
-      `Цена в каталоге теперь ${formatMoney(current.priceMinor)}, в смете ${formatMoney(item.priceMinor)}.`,
-    current && !current.active && 'Товар перемещён в архив.',
+      t(
+        'Цена в каталоге теперь {0}, в смете {1}.',
+        formatMoney(current.priceMinor),
+        formatMoney(item.priceMinor),
+      ),
+    current && !current.active && t('Товар перемещён в архив.'),
   ].filter(Boolean);
 
   if (warnings.length === 0) return null;
   return (
     <div className="alert" role="alert">
-      {warnings.join(' ')} В предложение попадут данные сметы; чтобы взять новые, сохраните новую
-      смету.
+      {warnings.join(' ')}{' '}
+      {t('В предложение попадут данные сметы; чтобы взять новые, сохраните новую смету.')}
     </div>
   );
 };
@@ -76,7 +81,7 @@ const Review = (props: {
 
   return (
     <section className="card wide">
-      <h2>Проверьте данные документа</h2>
+      <h2>{t('Проверьте данные документа')}</h2>
       <Warnings estimate={estimate} roomVersion={props.roomVersion} />
       <LoadState {...company} />
       <LoadState {...customer} />
@@ -85,7 +90,7 @@ const Review = (props: {
           <strong>{requisites.name}</strong>
           <br />
           {[
-            requisites.bin && `БИН/ИИН ${requisites.bin}`,
+            requisites.bin && t('БИН/ИИН {0}', requisites.bin),
             requisites.address,
             requisites.phone,
             requisites.email,
@@ -95,38 +100,40 @@ const Review = (props: {
           {!requisites.logo && (
             <>
               <br />
-              <span className="hint">Логотип не загружен.</span>
+              <span className="hint">{t('Логотип не загружен.')}</span>
             </>
           )}
         </p>
       )}
       {missing.length > 0 && (
         <p className="alert" role="alert">
-          Не заполнены реквизиты: {missing.join(', ')}.{' '}
+          {t('Не заполнены реквизиты:')} {missing.join(', ')}.{' '}
           {role === 'owner' ? (
-            <Link to="/settings">Заполнить</Link>
+            <Link to="/settings">{t('Заполнить')}</Link>
           ) : (
-            'Попросите владельца заполнить их.'
+            t('Попросите владельца заполнить их.')
           )}
         </p>
       )}
       {client && (
         <p>
-          Клиент: <strong>{client.name}</strong>
+          {t('Клиент:')} <strong>{client.name}</strong>
           {[client.phone, client.email].filter(Boolean).map((v) => ` · ${v}`)}
           <br />
-          Проект: {project.name} · смета № {estimate.version}
+          {t('Проект:')} {project.name} {t('· смета №')} {estimate.version}
         </p>
       )}
       <Breakdown calculation={estimate} />
       <TextArea
-        label="Условия (необязательно, попадут в PDF)"
+        label={t('Условия (необязательно, попадут в PDF)')}
         value={terms}
         maxLength={1000}
         disabled={busy || created !== null}
         onChange={(e) => setTerms(e.target.value)}
       />
-      <p className="hint">Срок действия — 14 дней. После выпуска предложение не редактируется.</p>
+      <p className="hint">
+        {t('Срок действия — 14 дней. После выпуска предложение не редактируется.')}
+      </p>
       {failure && (
         <p className="alert" role="alert">
           {failure}
@@ -134,9 +141,9 @@ const Review = (props: {
       )}
       {created ? (
         <p role="status">
-          Предложение {created.number} выпущено.{' '}
+          {t('Предложение')} {created.number} {t('выпущено.')}{' '}
           <a className="action" href={pdfUrl(created.id)} download={`${created.number}.pdf`}>
-            Скачать PDF
+            {t('Скачать PDF')}
           </a>
         </p>
       ) : (
@@ -148,7 +155,7 @@ const Review = (props: {
           }
           onClick={() => void create()}
         >
-          {busy ? 'Создаём…' : 'Выпустить предложение'}
+          {busy ? t('Создаём…') : t('Выпустить предложение')}
         </button>
       )}
     </section>
@@ -173,14 +180,15 @@ export const QuotePage = () => {
   return (
     <div className="page">
       <p>
-        <Link to={`/projects/${id}`}>← К проекту</Link>
+        <Link to={`/projects/${id}`}>{t('← К проекту')}</Link>
       </p>
-      <h1>Коммерческое предложение</h1>
+      <h1>{t('Коммерческое предложение')}</h1>
       <LoadState {...project} />
       <LoadState {...estimates} />
       {estimates.data && !estimate && (
         <p className="empty">
-          Сначала сохраните смету. <Link to={`/projects/${id}/estimate`}>Перейти к смете</Link>
+          {t('Сначала сохраните смету.')}{' '}
+          <Link to={`/projects/${id}/estimate`}>{t('Перейти к смете')}</Link>
         </p>
       )}
       {project.data && estimate && (

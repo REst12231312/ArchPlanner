@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 // Тестовые значения для временной БД, которая удаляется после прогона.
@@ -26,6 +27,16 @@ const watchErrors = (page: Page) => {
 };
 
 const field = (page: Page, label: string) => page.getByLabel(label, { exact: true });
+const violations: string[] = [];
+
+/** Автоматическая проверка доступности (WCAG 2 A/AA): контраст, подписи полей, роли. */
+const checkA11y = async (page: Page, screen: string) => {
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  for (const v of result.violations) {
+    violations.push(`${screen}: ${v.id} — ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+  }
+};
+
 const money = (text: string) => new RegExp(text.replace(/ /g, '\\s'));
 
 const login = async (page: Page, email: string, password: string) => {
@@ -42,6 +53,7 @@ test('основной путь: от регистрации магазина д
 
   await test.step('регистрация компании', async () => {
     await page.goto('/register');
+    await checkA11y(page, 'регистрация');
     await field(page, 'Название компании').fill('E2E Паркет');
     await field(page, 'Ваше имя').fill('Владелец E2E');
     await field(page, 'Email').fill(OWNER);
@@ -52,6 +64,7 @@ test('основной путь: от регистрации магазина д
 
   await test.step('реквизиты', async () => {
     await page.getByRole('link', { name: 'Реквизиты', exact: true }).click();
+    await checkA11y(page, 'реквизиты');
     await field(page, 'БИН/ИИН').fill('000000000000');
     await field(page, 'Адрес').fill('г. Алматы, тестовый адрес');
     await field(page, 'Телефон').fill('+7 700 000 00 00');
@@ -62,6 +75,7 @@ test('основной путь: от регистрации магазина д
 
   await test.step('товар с текстурой', async () => {
     await page.goto('/catalog/new');
+    await checkA11y(page, 'новый товар');
     await field(page, 'Название').fill('Дуб E2E');
     await field(page, 'Цена за единицу продажи, ₸').fill('13200');
     await field(page, 'Площадь упаковки, м²').fill('2,4');
@@ -78,6 +92,7 @@ test('основной путь: от регистрации магазина д
 
   await test.step('клиент, проект и комната', async () => {
     await page.goto('/customers');
+    await checkA11y(page, 'клиенты');
     await field(page, 'Имя или название').fill('Клиент E2E');
     await page.getByRole('button', { name: 'Сохранить' }).click();
     await page.getByRole('link', { name: 'Клиент E2E' }).click();
@@ -92,11 +107,36 @@ test('основной путь: от регистрации магазина д
 
   await test.step('покрытие, автосохранение и восстановление', async () => {
     await expect(page.locator('canvas')).toBeVisible();
-    await page.getByRole('button', { name: /Дуб E2E/ }).click();
+    const catalog = page.getByRole('complementary', { name: 'Каталог покрытий' });
+    await catalog.getByRole('button', { name: /Дуб E2E/ }).click();
     await expect(page.locator('.save-state')).toHaveText('Сохранено');
     await expect(page.locator('aside .total')).toContainText(money('132 000 ₸'));
+    await checkA11y(page, 'room studio');
+    // Выбранное покрытие появилось среди вариантов со своей суммой.
+    const variants = page.getByRole('region', { name: 'Варианты для сравнения' });
+    await expect(variants.getByRole('button', { name: /Дуб E2E/ }).first()).toContainText(
+      money('132 000 ₸'),
+    );
+
+    // Отмена убирает покрытие, повтор возвращает — и то и другое сохраняется.
+    await page.getByRole('button', { name: 'Отменить' }).click();
+    await expect(variants.getByRole('button', { name: /Дуб E2E/ })).toHaveCount(0);
+    await expect(page.locator('.save-state')).toHaveText('Сохранено');
+    await page.keyboard.press('Control+y');
+    await expect(variants.getByRole('button', { name: /Дуб E2E/ }).first()).toBeVisible();
+    await expect(page.locator('.save-state')).toHaveText('Сохранено');
+
+    for (const view of ['От входа', 'Сверху', '2D-план', 'Общий вид']) {
+      await page.getByRole('button', { name: view, exact: true }).click();
+    }
+    await page.getByRole('button', { name: 'Показ клиенту' }).click();
+    await expect(catalog).toHaveCount(0);
+    await checkA11y(page, 'показ клиенту');
+    await page.keyboard.press('Escape');
+    await expect(catalog).toBeVisible();
+
     await page.reload();
-    await expect(page.getByRole('button', { name: /Дуб E2E/ })).toHaveAttribute(
+    await expect(catalog.getByRole('button', { name: /Дуб E2E/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -105,12 +145,14 @@ test('основной путь: от регистрации магазина д
   await test.step('смета', async () => {
     await page.getByRole('button', { name: 'Смета', exact: true }).click();
     await expect(page.getByText('Упаковок (округлено вверх)')).toBeVisible();
+    await checkA11y(page, 'смета');
     await page.getByRole('button', { name: 'Сохранить смету' }).click();
     await expect(page.getByText('Смета № 1 сохранена')).toBeVisible();
   });
 
   await test.step('коммерческое предложение и PDF', async () => {
     await page.getByRole('link', { name: 'Создать предложение', exact: true }).click();
+    await checkA11y(page, 'предложение');
     await page.getByRole('button', { name: 'Выпустить предложение' }).click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
@@ -129,10 +171,43 @@ test('основной путь: от регистрации магазина д
     await expect(page.getByText('Изменения сохранены')).toBeVisible();
 
     await page.goto('/projects');
-    await page.getByRole('link', { name: 'Гостиная E2E' }).click();
+    await page.getByRole('link', { name: 'Гостиная E2E', exact: true }).click();
     await expect(page.getByRole('row', { name: /КП-000001/ })).toContainText(money('132 000 ₸'));
   });
 
+  await checkA11y(page, 'проект');
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /Здравствуйте/ })).toBeVisible();
+  await checkA11y(page, 'главная');
+  await page.goto('/projects');
+  await expect(page.getByRole('link', { name: 'Гостиная E2E', exact: true })).toBeVisible();
+  await checkA11y(page, 'проекты');
+  await test.step('переименование, копия и архив проекта', async () => {
+    await page.getByRole('button', { name: 'Таблица' }).click();
+    await page.getByRole('button', { name: 'Переименовать: Гостиная E2E' }).click();
+    await field(page, 'Новое название').fill('Зал E2E');
+    await page.getByRole('dialog').getByRole('button', { name: 'Сохранить' }).click();
+    await expect(page.getByText('Проект переименован')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Карточки' }).click();
+    await page.getByRole('button', { name: 'Дублировать: Зал E2E' }).click();
+    await expect(page.getByRole('heading', { name: 'Зал E2E (копия)' })).toBeVisible();
+
+    await page.goto('/projects');
+    await page.getByRole('button', { name: 'В архив: Зал E2E (копия)' }).click();
+    await checkA11y(page, 'подтверждение архива');
+    await page.getByRole('dialog').getByRole('button', { name: 'В архив' }).click();
+    await expect(page.getByRole('link', { name: 'Зал E2E (копия)' })).toHaveCount(0);
+
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Новый проект' }).click();
+    await expect(page.getByRole('dialog', { name: 'Новый проект' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+  await page.goto('/catalog');
+  await checkA11y(page, 'каталог');
+  expect(violations).toEqual([]);
   expect(errors).toEqual([]);
 });
 
@@ -160,6 +235,17 @@ test('сотрудник меняет временный пароль и не и
   await manager.goto('/catalog');
   await expect(manager.getByRole('link', { name: 'Добавить товар' })).toHaveCount(0);
   await context.close();
+});
+
+test('вход выполняется только с клавиатуры', async ({ page }) => {
+  await page.goto('/login');
+  await field(page, 'Email').focus();
+  await page.keyboard.type(OWNER);
+  await page.keyboard.press('Tab');
+  await expect(field(page, 'Пароль')).toBeFocused();
+  await page.keyboard.type(PASSWORD);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: /Здравствуйте/ })).toBeVisible();
 });
 
 test('другая компания не видит данные', async ({ page }) => {

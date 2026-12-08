@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useId, useState } from 'react';
 import { api, errorMessage } from '../../services/api';
 import type { FileLinks } from './model';
@@ -17,7 +18,7 @@ export const FileUpload = (props: {
 
   const upload = async (file: File) => {
     if (!TYPES.includes(file.type) || file.size > MAX_BYTES) {
-      setState({ busy: false, error: 'Нужен JPEG, PNG или WebP до 8 МБ' });
+      setState({ busy: false, error: t('Нужен JPEG, PNG или WebP до 8 МБ') });
       return;
     }
     setState({ busy: true, error: '' });
@@ -43,7 +44,7 @@ export const FileUpload = (props: {
         <div className="preview">
           <img src={props.value.thumbUrl} alt={props.label} />
           <button type="button" onClick={() => props.onChange(null)}>
-            Убрать
+            {t('Убрать')}
           </button>
         </div>
       )}
@@ -58,7 +59,7 @@ export const FileUpload = (props: {
           if (file) void upload(file);
         }}
       />
-      {state.busy && <span role="status">Загружаем…</span>}
+      {state.busy && <span role="status">{t('Загружаем…')}</span>}
       {state.error && (
         <span className="error" role="alert">
           {state.error}

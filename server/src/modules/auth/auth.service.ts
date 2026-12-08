@@ -14,6 +14,7 @@ export const registerSchema = z.object({
 export const loginSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, 'Введите пароль').max(128),
+  remember: z.boolean().default(false),
 });
 
 export const emailTaken = () => new AppError(409, 'EMAIL_TAKEN', 'Этот email уже зарегистрирован');
@@ -41,7 +42,10 @@ export const register = async (db: Db, input: z.infer<typeof registerSchema>) =>
   }
 };
 
-export const authenticate = async (db: Db, input: z.infer<typeof loginSchema>) => {
+export const authenticate = async (
+  db: Db,
+  input: Pick<z.infer<typeof loginSchema>, 'email' | 'password'>,
+) => {
   const user = await db.user.findUnique({
     where: { email: input.email },
     include: { memberships: { where: { status: 'ACTIVE' }, orderBy: { createdAt: 'asc' } } },

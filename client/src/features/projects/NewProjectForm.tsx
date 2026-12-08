@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { z } from 'zod';
@@ -13,7 +14,7 @@ import type { Project } from './model';
 
 const schema = z.object({
   name,
-  customerId: z.string({ error: 'Выберите клиента' }).min(1, 'Выберите клиента'),
+  customerId: z.string({ error: t('Выберите клиента') }).min(1, t('Выберите клиента')),
 });
 
 const CustomerPicker = ({ error }: { error: string | undefined }) => {
@@ -25,11 +26,11 @@ const CustomerPicker = ({ error }: { error: string | undefined }) => {
 
   return (
     <div className="field">
-      <label htmlFor="customer-search">Клиент</label>
+      <label htmlFor="customer-search">{t('Клиент')}</label>
       <input
         id="customer-search"
         type="search"
-        placeholder="Поиск клиента"
+        placeholder={t('Поиск клиента')}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         // Enter в поиске не должен отправлять форму проекта.
@@ -37,7 +38,7 @@ const CustomerPicker = ({ error }: { error: string | undefined }) => {
       />
       <LoadState {...list} />
       {list.data && list.data.items.length > 0 && (
-        <select name="customerId" aria-label="Выбор клиента">
+        <select name="customerId" aria-label={t('Выбор клиента')}>
           {list.data.items.map((c) => (
             <option key={c.id} value={c.id}>
               {[c.name, c.phone].filter(Boolean).join(' · ')}
@@ -47,11 +48,11 @@ const CustomerPicker = ({ error }: { error: string | undefined }) => {
       )}
       {list.data && list.data.items.length === 0 && (
         <p>
-          Клиент не найден. <Link to="/customers">Добавить клиента</Link>
+          {t('Клиент не найден.')} <Link to="/customers">{t('Добавить клиента')}</Link>
         </p>
       )}
       {list.data && list.data.pageInfo.total > list.data.items.length && (
-        <span className="hint">Показаны не все: уточните поиск.</span>
+        <span className="hint">{t('Показаны не все: уточните поиск.')}</span>
       )}
       {error && (
         <span className="error" role="alert">
@@ -71,7 +72,7 @@ export const NewProjectForm = ({ customerId }: { customerId?: string }) => {
 
   return (
     <form className="card" onSubmit={form.onSubmit} noValidate>
-      <h2>Новый проект</h2>
+      <h2>{t('Новый проект')}</h2>
       {form.failure && (
         <p className="alert" role="alert">
           {form.failure}
@@ -82,9 +83,9 @@ export const NewProjectForm = ({ customerId }: { customerId?: string }) => {
       ) : (
         <CustomerPicker error={form.errors.customerId} />
       )}
-      <Field label="Название проекта" name="name" error={form.errors.name} />
+      <Field label={t('Название проекта')} name="name" error={form.errors.name} />
       <button className="primary" type="submit" disabled={form.pending}>
-        {form.pending ? 'Создаём…' : 'Создать проект'}
+        {form.pending ? t('Создаём…') : t('Создать проект')}
       </button>
     </form>
   );

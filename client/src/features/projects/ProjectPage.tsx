@@ -1,3 +1,4 @@
+import { locale, t } from '../../i18n';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { LoadState, type PageInfo } from '../../components/states';
@@ -29,7 +30,7 @@ const OwnerSelect = (props: { project: Project; disabled: boolean; onChange: Cha
   );
   return (
     <select
-      aria-label="Ответственный"
+      aria-label={t('Ответственный')}
       value={props.project.owner.userId}
       disabled={props.disabled}
       onChange={(e) => props.onChange({ ownerUserId: e.target.value })}
@@ -44,7 +45,10 @@ const OwnerSelect = (props: { project: Project; disabled: boolean; onChange: Cha
 };
 
 const roomSize = (room: Room) =>
-  `${[room.lengthM, room.widthM, room.heightM].map((v) => v.toLocaleString('ru-KZ')).join(' × ')} м`;
+  t(
+    '{0} м',
+    [room.lengthM, room.widthM, room.heightM].map((v) => v.toLocaleString(locale)).join(' × '),
+  );
 
 export const ProjectPage = () => {
   const { id = '' } = useParams();
@@ -66,7 +70,7 @@ export const ProjectPage = () => {
         method: 'PATCH',
         body: { ...patch, version: project.version },
       });
-      setNotice('Изменения сохранены');
+      setNotice(t('Изменения сохранены'));
     } catch (error) {
       setFailure(errorMessage(error));
     } finally {
@@ -79,13 +83,13 @@ export const ProjectPage = () => {
   return (
     <div className="page">
       <p>
-        <Link to="/projects">← Проекты</Link>
+        <Link to="/projects">{t('← Проекты')}</Link>
       </p>
       <LoadState {...resource} />
       {resource.data && project && (
         <>
           <h1>
-            {project.name} {archived && <span className="badge">В архиве</span>}
+            {project.name} {archived && <span className="badge">{t('В архиве')}</span>}
           </h1>
           <p className="success" role="status">
             {notice}
@@ -97,13 +101,13 @@ export const ProjectPage = () => {
           )}
           <dl>
             <div>
-              <dt>Клиент</dt>
+              <dt>{t('Клиент')}</dt>
               <dd>
                 <Link to={`/customers/${project.customer.id}`}>{project.customer.name}</Link>
               </dd>
             </div>
             <div>
-              <dt>Ответственный</dt>
+              <dt>{t('Ответственный')}</dt>
               <dd>
                 {manageableRoles(role).length > 0 ? (
                   <OwnerSelect project={project} disabled={busy || archived} onChange={change} />
@@ -113,10 +117,10 @@ export const ProjectPage = () => {
               </dd>
             </div>
             <div>
-              <dt>Статус</dt>
+              <dt>{t('Статус')}</dt>
               <dd>
                 <select
-                  aria-label="Статус"
+                  aria-label={t('Статус')}
                   value={project.status}
                   disabled={busy || archived}
                   onChange={(e) => change({ status: e.target.value })}
@@ -132,7 +136,7 @@ export const ProjectPage = () => {
           </dl>
           <p>
             <button type="button" disabled={busy} onClick={() => change({ archived: !archived })}>
-              {archived ? 'Восстановить' : 'В архив'}
+              {archived ? t('Восстановить') : t('В архив')}
             </button>
           </p>
 
@@ -143,7 +147,7 @@ export const ProjectPage = () => {
               </h2>
               <p>
                 <Link className="action" to={`/projects/${project.id}/studio`}>
-                  Открыть Room Studio
+                  {t('Открыть Room Studio')}
                 </Link>
               </p>
               <FloorPlan
@@ -152,7 +156,7 @@ export const ProjectPage = () => {
               />
             </section>
           ) : archived ? (
-            <p className="empty">В этом проекте нет комнаты.</p>
+            <p className="empty">{t('В этом проекте нет комнаты.')}</p>
           ) : (
             // MVP: одна комната в интерфейсе, хотя модель данных допускает несколько.
             <NewRoomForm projectId={project.id} />
@@ -160,7 +164,7 @@ export const ProjectPage = () => {
           {resource.data.rooms[0] && (
             <p>
               <Link className="action" to={`/projects/${project.id}/estimate`}>
-                Рассчитать смету
+                {t('Рассчитать смету')}
               </Link>
             </p>
           )}

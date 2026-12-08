@@ -4,7 +4,9 @@ import type { Db } from '../../shared/db.js';
 import type { Env } from '../../shared/env.js';
 import type { Role } from './rbac.js';
 
-export const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** С «Запомнить меня» — 30 дней, без — cookie до закрытия браузера и не дольше суток. */
+export const SESSION_TTL_MS = { remembered: 30 * DAY_MS, temporary: DAY_MS } as const;
 
 /** Всё, чему сервер доверяет о текущем пользователе. Берётся только из БД по сессии. */
 export interface AuthContext {
@@ -62,7 +64,8 @@ export const createSessions = (db: Db, env: Env) => {
   };
 
   /** Новый токен на каждый вход; прежняя сессия этого браузера удаляется. */
-  const start = async (req: Request, res: Response, memberId: string) => {
+  const start = async (req: Request, res: Response, memberId: string, remember: boolean) => {
+    const ttl = remember ? SESSION_TTL_MS.remembered : SESSION_TTL_MS.temporary;
     const raw = token();
     const csrfToken = token();
     const previous = readToken(req);
@@ -79,10 +82,10 @@ export const createSessions = (db: Db, env: Env) => {
         tokenHash: sha256(raw),
         csrfToken,
         memberId,
-        expiresAt: new Date(Date.now() + SESSION_TTL_MS),
+        expiresAt: new Date(Date.now() + ttl),
       },
     });
-    res.cookie(cookieName, raw, { ...cookieOptions, maxAge: SESSION_TTL_MS });
+    res.cookie(cookieName, raw, { ...cookieOptions, ...(remember && { maxAge: ttl }) });
     return csrfToken;
   };
 

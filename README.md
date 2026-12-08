@@ -22,6 +22,9 @@ npm run dev:server   # терминал 2: API http://localhost:4000/api/v1/heal
 npm run dev:client   # терминал 3: UI  http://localhost:5173
 ```
 
+Демо-магазин с вымышленными товарами для показа (при запущенной БД): `npm run seed:demo` — команда
+напечатает логин и пароль.
+
 Забыли пароль локального аккаунта: `npm run reset-password -w server -- email`.
 
 Свой PostgreSQL: укажите `DATABASE_URL` в `.env` и пропустите `npm run db`.
@@ -37,6 +40,7 @@ npm run dev:client   # терминал 3: UI  http://localhost:5173
 | `npm run typecheck` | TypeScript strict для client и server |
 | `npm test`          | Vitest                                |
 | `npm run test:e2e`  | Сборка и E2E в установленном Edge     |
+| `npm run i18n`      | Обновить словарь переводов            |
 | `npm run build`     | Сборка client и server                |
 | `npm run check`     | Всё перечисленное подряд (как в CI)   |
 | `npm run format`    | Автоформатирование                    |
@@ -59,4 +63,5 @@ tests/e2e/                E2E основного пути (Playwright)
 - [Модель данных](docs/database.md)
 - [Процесс разработки](docs/contributing.md)
 - [Деплой и эксплуатация](docs/deployment.md)
+- [Что сделать до пилота](docs/pilot.md)
 - [Discovery: интервью и пилот](docs/discovery.md)

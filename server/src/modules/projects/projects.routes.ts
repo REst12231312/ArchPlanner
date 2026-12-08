@@ -2,6 +2,7 @@ import { Router, type RequestHandler } from 'express';
 import { getAuth, requireAuth, requirePermission } from '../../middleware/auth.js';
 import type { Db } from '../../shared/db.js';
 import type { Sessions } from '../auth/session.js';
+import { dashboard } from '../dashboard/dashboard.service.js';
 import { saveDesignSchema } from './design.js';
 import {
   createProjectSchema,
@@ -16,6 +17,10 @@ export const projectsRouter = (db: Db, sessions: Sessions) => {
   const router = Router();
   const manage: RequestHandler[] = [requireAuth(sessions), requirePermission('projects:manage')];
 
+  router.get('/dashboard', ...manage, async (req, res) => {
+    res.json(await dashboard(db, getAuth(req)));
+  });
+
   router.get('/projects', ...manage, async (req, res) => {
     res.json(await projectsService(db, getAuth(req)).list(projectQuerySchema.parse(req.query)));
   });
@@ -27,6 +32,11 @@ export const projectsRouter = (db: Db, sessions: Sessions) => {
   router.post('/projects', ...manage, async (req, res) => {
     const input = createProjectSchema.parse(req.body);
     res.status(201).json({ project: await projectsService(db, getAuth(req)).create(input) });
+  });
+
+  router.post('/projects/:id/duplicate', ...manage, async (req, res) => {
+    const project = await projectsService(db, getAuth(req)).duplicate(req.params.id);
+    res.status(201).json({ project });
   });
 
   router.patch('/projects/:id', ...manage, async (req, res) => {
