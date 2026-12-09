@@ -28,6 +28,7 @@ export const QuoteForm = (props: {
   roomVersion: number | undefined;
   /** Предложение, на основе которого делается новая версия. */
   previous: Quote | undefined;
+  defaultTerms: string;
 }) => {
   const { projectId, estimate, previous } = props;
   const { role } = useProfile();
@@ -38,7 +39,7 @@ export const QuoteForm = (props: {
     canDiscount && previous?.discountPercent ? String(previous.discountPercent) : '',
   );
   const [rows, setRows] = useState(() => initialRows(previous));
-  const [terms, setTerms] = useState(previous?.terms ?? '');
+  const [terms, setTerms] = useState(previous ? (previous.terms ?? '') : props.defaultTerms);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
 

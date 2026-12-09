@@ -105,8 +105,8 @@ export const TeamPage = () => {
   const pages = list ? Math.max(1, Math.ceil(list.pageInfo.total / list.pageInfo.limit)) : 1;
 
   return (
-    <div className="page">
-      <h1>{t('Сотрудники')}</h1>
+    <section>
+      <h2>{t('Сотрудники')}</h2>
       {failure && (
         <p className="alert" role="alert">
           {failure}{' '}
@@ -245,6 +245,6 @@ export const TeamPage = () => {
           {form.pending ? t('Добавляем…') : t('Добавить')}
         </button>
       </form>
-    </div>
+    </section>
   );
 };

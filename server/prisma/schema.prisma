@@ -21,20 +21,24 @@ enum Status {
 }
 
 model Company {
-  id           String          @id @default(uuid()) @db.Uuid
-  name         String          @db.VarChar(200)
-  currency     String          @default("KZT") @db.Char(3)
-  legalDetails Json?
-  createdAt    DateTime        @default(now()) @db.Timestamptz(3)
-  members      CompanyMember[]
-  products     Product[]
-  files        FileAsset[]
-  customers    Customer[]
-  projects     Project[]
-  logoFileId   String?         @db.Uuid
-  logo         FileAsset?      @relation("CompanyLogo", fields: [logoFileId], references: [id], onDelete: Restrict)
-  quotes       Quote[]
-  activity     ActivityLog[]
+  id                String          @id @default(uuid()) @db.Uuid
+  name              String          @db.VarChar(200)
+  currency          String          @default("KZT") @db.Char(3)
+  legalDetails      Json?
+  /// Срок действия коммерческого предложения, дней.
+  quoteValidityDays Int             @default(14)
+  /// Условия, которые подставляются в новое предложение.
+  defaultTerms      String?         @db.VarChar(1000)
+  createdAt         DateTime        @default(now()) @db.Timestamptz(3)
+  members           CompanyMember[]
+  products          Product[]
+  files             FileAsset[]
+  customers         Customer[]
+  projects          Project[]
+  logoFileId        String?         @db.Uuid
+  logo              FileAsset?      @relation("CompanyLogo", fields: [logoFileId], references: [id], onDelete: Restrict)
+  quotes            Quote[]
+  activity          ActivityLog[]
 }
 
 model User {

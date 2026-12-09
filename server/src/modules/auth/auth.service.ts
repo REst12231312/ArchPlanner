@@ -17,6 +17,8 @@ export const loginSchema = z.object({
   remember: z.boolean().default(false),
 });
 
+export const updateProfileSchema = z.strictObject({ fullName: nameSchema });
+
 export const emailTaken = () => new AppError(409, 'EMAIL_TAKEN', 'Этот email уже зарегистрирован');
 
 const invalidCredentials = () =>

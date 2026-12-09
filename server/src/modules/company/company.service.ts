@@ -31,6 +31,8 @@ export const updateCompanySchema = z
     ),
     email: orEmpty(emailSchema),
     logoFileId: z.uuid().nullable(),
+    quoteValidityDays: z.number().int().min(1).max(90),
+    defaultTerms: optionalText(1000),
   })
   .partial()
   .refine((v) => Object.keys(v).length > 0, 'Нечего изменять');
@@ -61,6 +63,8 @@ const toDto = (c: Company) => ({
   currency: c.currency,
   ...readDetails(c.legalDetails),
   logo: c.logoFileId ? fileLinks(c.logoFileId) : null,
+  quoteValidityDays: c.quoteValidityDays,
+  defaultTerms: c.defaultTerms,
   missingForQuote: missingDetails(c.legalDetails),
 });
 
@@ -78,7 +82,7 @@ export const companyService = (db: Db, auth: AuthContext) => {
       return db.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT 1 FROM "Company" WHERE "id" = ${companyId}::uuid FOR UPDATE`;
         const current = await find(tx);
-        const { name, logoFileId, ...details } = patch;
+        const { name, logoFileId, quoteValidityDays, defaultTerms, ...details } = patch;
         if (logoFileId) {
           const logo = await tx.fileAsset.findFirst({
             where: { id: logoFileId, companyId, purpose: 'COMPANY_LOGO' },
@@ -94,6 +98,8 @@ export const companyService = (db: Db, auth: AuthContext) => {
           data: {
             ...(name !== undefined && { name }),
             ...(logoFileId !== undefined && { logoFileId }),
+            ...(quoteValidityDays !== undefined && { quoteValidityDays }),
+            ...(defaultTerms !== undefined && { defaultTerms }),
             legalDetails: { ...readDetails(current.legalDetails), ...details },
           },
         });

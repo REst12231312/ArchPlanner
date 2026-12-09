@@ -63,7 +63,11 @@ test('основной путь: от регистрации магазина д
   });
 
   await test.step('реквизиты', async () => {
-    await page.getByRole('link', { name: 'Реквизиты', exact: true }).click();
+    await page.getByRole('link', { name: 'Настройки', exact: true }).click();
+    await page
+      .getByRole('navigation', { name: 'Разделы настроек' })
+      .getByRole('link', { name: 'Магазин' })
+      .click();
     await checkA11y(page, 'реквизиты');
     await field(page, 'БИН/ИИН').fill('000000000000');
     await field(page, 'Адрес').fill('г. Алматы, тестовый адрес');
@@ -71,6 +75,17 @@ test('основной путь: от регистрации магазина д
     await page.getByRole('button', { name: 'Сохранить' }).click();
     await expect(page.getByText('Реквизиты сохранены')).toBeVisible();
     await expect(field(page, 'БИН/ИИН')).toHaveValue('000000000000');
+
+    // Условия по умолчанию подставятся в каждое новое предложение.
+    await page
+      .getByRole('navigation', { name: 'Разделы настроек' })
+      .getByRole('link', { name: 'Предложения' })
+      .click();
+    await field(page, 'Срок действия предложения, дней').fill('30');
+    await page.getByLabel('Условия по умолчанию').fill('Оплата 100 % при заказе');
+    await page.getByRole('button', { name: 'Сохранить' }).click();
+    await expect(page.getByText('Настройки предложений сохранены')).toBeVisible();
+    await checkA11y(page, 'настройки');
   });
 
   await test.step('товар с текстурой', async () => {
@@ -153,6 +168,7 @@ test('основной путь: от регистрации магазина д
   await test.step('коммерческое предложение и PDF', async () => {
     await page.getByRole('link', { name: 'Создать предложение', exact: true }).click();
     await checkA11y(page, 'предложение');
+    await expect(page.getByLabel(/Условия/)).toHaveValue('Оплата 100 % при заказе');
     await page.getByRole('button', { name: 'Выпустить предложение' }).click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
@@ -237,7 +253,11 @@ test('основной путь: от регистрации магазина д
 
 test('сотрудник меняет временный пароль и не имеет лишних прав', async ({ page, browser }) => {
   await login(page, OWNER, PASSWORD);
-  await page.getByRole('link', { name: 'Сотрудники' }).click();
+  await page.getByRole('link', { name: 'Настройки', exact: true }).click();
+  await page
+    .getByRole('navigation', { name: 'Разделы настроек' })
+    .getByRole('link', { name: 'Сотрудники' })
+    .click();
   await field(page, 'Имя').fill('Менеджер E2E');
   await field(page, 'Email').fill(MANAGER);
   await field(page, 'Временный пароль (от 10 символов)').fill(TEMPORARY);
@@ -254,8 +274,17 @@ test('сотрудник меняет временный пароль и не и
   await manager.getByRole('button', { name: 'Сменить пароль' }).click();
 
   await expect(manager.getByRole('heading', { name: /Здравствуйте/ })).toBeVisible();
-  await expect(manager.getByRole('link', { name: 'Реквизиты', exact: true })).toHaveCount(0);
-  await expect(manager.getByRole('link', { name: 'Сотрудники' })).toHaveCount(0);
+  await manager.getByRole('link', { name: 'Настройки', exact: true }).click();
+  const tabs = manager.getByRole('navigation', { name: 'Разделы настроек' });
+  await expect(tabs.getByRole('link', { name: 'Профиль' })).toBeVisible();
+  for (const hidden of ['Магазин', 'Предложения', 'Сотрудники']) {
+    await expect(tabs.getByRole('link', { name: hidden })).toHaveCount(0);
+  }
+  await manager.goto('/settings/shop');
+  await expect(manager).toHaveURL(/\/settings\/profile$/);
+  await field(manager, 'Ваше имя').fill('Менеджер Новое Имя');
+  await manager.getByRole('button', { name: 'Сохранить' }).click();
+  await expect(manager.getByText('Менеджер Новое Имя').first()).toBeVisible();
   await manager.goto('/catalog');
   await expect(manager.getByRole('link', { name: 'Добавить товар' })).toHaveCount(0);
   await context.close();

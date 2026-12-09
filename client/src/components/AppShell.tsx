@@ -2,13 +2,11 @@ import {
   Box,
   FileText,
   FolderKanban,
-  KeyRound,
   Layers,
   LayoutDashboard,
   LogOut,
   Menu,
-  Store,
-  UserCog,
+  Settings,
   Users,
   X,
   type LucideIcon,
@@ -18,7 +16,7 @@ import { NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth, useProfile } from '../features/auth/context';
 import { hasKazakh, language, otherLanguageName, setLanguage, t } from '../i18n';
 import { errorMessage } from '../services/api';
-import { manageableRoles, ROLE_LABELS } from '../shared/roles';
+import { ROLE_LABELS } from '../shared/roles';
 import { Logo, LogoMark } from './Logo';
 import { Skeleton } from './states';
 
@@ -61,11 +59,7 @@ export const AppShell = () => {
     ['/catalog', t('Каталог'), Layers],
     ['/proposals', t('Предложения'), FileText],
   ];
-  const settings: Item[] = [
-    ...(role === 'owner' ? ([['/settings', t('Реквизиты'), Store]] as Item[]) : []),
-    ...(manageableRoles(role).length > 0 ? ([['/team', t('Сотрудники'), UserCog]] as Item[]) : []),
-    ['/password', t('Пароль'), KeyRound],
-  ];
+  const settings: Item[] = [['/settings', t('Настройки'), Settings]];
 
   return (
     <div className={rail ? 'shell rail' : 'shell'}>

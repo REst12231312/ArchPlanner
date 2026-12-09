@@ -70,7 +70,7 @@ export const StudioToolbar = (props: {
           onClick={studio.save}
         >
           <Save size={16} aria-hidden="true" />
-          {t('Сохранить')}
+          <span className="btn-label">{t('Сохранить')}</span>
         </button>
       </div>
 
@@ -95,14 +95,14 @@ export const StudioToolbar = (props: {
         </button>
         <button type="button" onClick={props.onPresent}>
           <Eye size={16} aria-hidden="true" />
-          {t('Показ клиенту')}
+          <span className="btn-label">{t('Показ клиенту')}</span>
         </button>
       </div>
 
       <div className="tool-group">
         <button type="button" disabled={cannotLeave} onClick={() => props.onLeave('estimate')}>
           <Calculator size={16} aria-hidden="true" />
-          {t('Смета')}
+          <span className="btn-label">{t('Смета')}</span>
         </button>
         <button
           type="button"
@@ -111,7 +111,7 @@ export const StudioToolbar = (props: {
           onClick={() => props.onLeave('quote')}
         >
           <FileText size={16} aria-hidden="true" />
-          {t('Создать PDF')}
+          <span className="btn-label">{t('Создать PDF')}</span>
         </button>
       </div>
     </header>

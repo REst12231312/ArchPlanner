@@ -137,3 +137,9 @@
     }
   }
 }
+
+@media (max-width: 640px) {
+  .filters select {
+    flex: 1 1 140px;
+  }
+}

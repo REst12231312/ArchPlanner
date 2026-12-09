@@ -1,6 +1,5 @@
 import { t } from '../../i18n';
 import { useState } from 'react';
-import { Navigate } from 'react-router';
 import { z } from 'zod';
 import { Field } from '../../components/Field';
 import { LoadState } from '../../components/states';
@@ -8,7 +7,6 @@ import { useForm } from '../../components/useForm';
 import { useResource } from '../../components/useResource';
 import { api } from '../../services/api';
 import { email, name } from '../../shared/forms';
-import { useProfile } from '../auth/context';
 import { FileUpload } from '../catalog/FileUpload';
 import type { Company } from './model';
 
@@ -78,17 +76,15 @@ const CompanyForm = ({ company, onSaved }: { company: Company; onSaved: () => vo
 };
 
 export const CompanyPage = () => {
-  const { role } = useProfile();
   const resource = useResource<{ company: Company }>('/company');
-  if (role !== 'owner') return <Navigate to="/" replace />;
   return (
-    <div className="page">
-      <h1>{t('Реквизиты компании')}</h1>
+    <section>
+      <h2>{t('Реквизиты магазина')}</h2>
       <p className="hint">
         {t('Попадают в коммерческие предложения. Уже выпущенные предложения не меняются.')}
       </p>
       <LoadState {...resource} />
       {resource.data && <CompanyForm company={resource.data.company} onSaved={resource.reload} />}
-    </div>
+    </section>
   );
 };

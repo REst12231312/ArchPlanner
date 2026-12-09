@@ -326,3 +326,35 @@ describe('скидка, доплаты и версии', () => {
     expect(await ids(b, '')).not.toContain(quote.id);
   });
 });
+
+describe('настройки предложений и профиль', () => {
+  it('срок действия и условия по умолчанию настраивает владелец', async () => {
+    const owner = await registerCompany(app, 'Настройки');
+    await owner.patch('/company').send(requisites);
+    const res = await owner
+      .patch('/company')
+      .send({ quoteValidityDays: 30, defaultTerms: 'Оплата 100 %' });
+    expect(res.body.company).toMatchObject({ quoteValidityDays: 30, defaultTerms: 'Оплата 100 %' });
+
+    const s = await setup(owner);
+    const { quote } = (await s.create()).body;
+    const days = (Date.parse(quote.validUntil) - Date.parse(quote.issuedOn)) / 86_400_000;
+    expect(days).toBe(30);
+  });
+
+  it.each([{ quoteValidityDays: 0 }, { quoteValidityDays: 91 }, { quoteValidityDays: 1.5 }])(
+    'отклоняет срок %o',
+    async (patch) => {
+      expect((await a.patch('/company').send(patch)).status).toBe(400);
+    },
+  );
+
+  it('менеджер не меняет настройки, но меняет своё имя', async () => {
+    expect((await manager.patch('/company').send({ quoteValidityDays: 7 })).status).toBe(403);
+    const res = await manager.patch('/me').send({ fullName: 'Новое Имя' });
+    expect(res.body.user.fullName).toBe('Новое Имя');
+    expect((await manager.get('/me')).body.user.fullName).toBe('Новое Имя');
+    expect((await manager.patch('/me').send({ fullName: 'x' })).status).toBe(400);
+    expect((await manager.patch('/me').send({ email: 'a@b.test' })).status).toBe(400);
+  });
+});

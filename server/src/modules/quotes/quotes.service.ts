@@ -14,7 +14,6 @@ import type { Storage } from '../files/storage.js';
 import { MAX_DISCOUNT_PERCENT, quoteAmounts, type Extra } from './amounts.js';
 import { renderQuote, type QuoteDocument } from './pdf.js';
 
-export const VALIDITY_DAYS = 14;
 const TIME_ZONE = 'Asia/Almaty';
 
 const extra = z.strictObject({
@@ -209,7 +208,7 @@ export const quotesService = (db: Db, storage: Storage, auth: AuthContext) => {
       throw new AppError(422, 'CALCULATION_ERROR', 'Сумма слишком велика');
     }
     const now = new Date();
-    const validUntil = new Date(now.getTime() + VALIDITY_DAYS * 24 * 60 * 60 * 1000);
+    const validUntil = new Date(now.getTime() + company.quoteValidityDays * 24 * 60 * 60 * 1000);
     const { customer } = project;
 
     return {

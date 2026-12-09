@@ -80,7 +80,8 @@
     flex: 1;
     min-height: 0;
   }
-  .studio aside {
+  .studio-left,
+  .studio-right {
     flex: none;
     min-height: 0;
     padding: 16px;
@@ -334,7 +335,8 @@
 
   /* Планшет и телефон: панели выдвигаются поверх сцены. */
   @media (max-width: 1099px) {
-    .studio aside {
+    .studio-left,
+    .studio-right {
       position: absolute;
       top: 0;
       bottom: 0;
@@ -360,5 +362,57 @@
       border-radius: var(--radius-md);
       transform: none;
     }
+  }
+}
+
+/* Телефон и планшет: шапка редактора в одну строку, подписи кнопок — только для программ чтения. */
+@media (max-width: 900px) {
+  .toolbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 6px 10px;
+    overflow-x: auto;
+  }
+  .toolbar .back {
+    flex: none;
+    max-width: 38vw;
+    overflow: hidden;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .toolbar .save-state {
+    flex: none;
+    margin-right: 0;
+    font-size: 11.5px;
+  }
+  .tool-group {
+    flex: none;
+  }
+  .toolbar .btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .toolbar button {
+    padding-inline: 10px;
+  }
+  /* В редакторе навигация — по ссылке «назад»: верхняя полоса приложения не нужна. */
+  .shell.rail > .mobilebar {
+    display: none;
+  }
+  .shell.rail {
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .tip {
+    display: none;
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

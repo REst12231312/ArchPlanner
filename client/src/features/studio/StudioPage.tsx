@@ -2,6 +2,7 @@ import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { LoadState } from '../../components/states';
+import { Tip } from '../../components/Tip';
 import { useResource } from '../../components/useResource';
 import { locale, t } from '../../i18n';
 import { useProfile } from '../auth/context';
@@ -80,6 +81,13 @@ const Studio = ({ project, room }: { project: Project; room: StudioRoom }) => {
         />
       )}
 
+      {!readOnly && (
+        <Tip id="studio">
+          {t(
+            'Выберите покрытие слева — оно ляжет на пол и появится в вариантах внизу. Вращайте комнату мышью или пальцем, «Показ клиенту» скрывает всё лишнее.',
+          )}
+        </Tip>
+      )}
       <StudioNotices studio={studio} roomVersion={room.version} readOnly={readOnly} />
 
       <div className="workspace">

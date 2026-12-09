@@ -4,7 +4,13 @@ import { getAuth, requireAuth } from '../../middleware/auth.js';
 import { assertCsrfToken } from '../../middleware/csrf.js';
 import type { Db } from '../../shared/db.js';
 import { AppError } from '../../shared/errors.js';
-import { authenticate, loginSchema, register, registerSchema } from './auth.service.js';
+import {
+  authenticate,
+  loginSchema,
+  register,
+  registerSchema,
+  updateProfileSchema,
+} from './auth.service.js';
 import { changePassword, changePasswordSchema } from './password-change.js';
 import type { AuthContext, Sessions } from './session.js';
 
@@ -104,6 +110,13 @@ export const authRouter = (db: Db, sessions: Sessions, limits: RateLimits) => {
   const changeLimit = limiter(minutes(15), limits.loginPerEmail, {
     skipSuccessfulRequests: true,
     keyGenerator: (req: Request) => getAuth(req).userId,
+  });
+
+  router.patch('/me', pending, async (req, res) => {
+    const { fullName } = updateProfileSchema.parse(req.body);
+    const auth = getAuth(req);
+    await db.user.update({ where: { id: auth.userId }, data: { fullName } });
+    res.json(profile({ ...auth, user: { ...auth.user, fullName } }));
   });
 
   router.post('/auth/change-password', pending, changeLimit, async (req, res) => {

@@ -1,7 +1,7 @@
 import { t } from '../i18n';
 import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from '../components/AppShell';
-import { useAuth, useProfile } from '../features/auth/context';
+import { useAuth } from '../features/auth/context';
 import { CatalogPage } from '../features/catalog/CatalogPage';
 import { NewProductPage, ProductPage } from '../features/catalog/ProductPages';
 import { CustomerPage, CustomersPage } from '../features/customers/CustomerPages';
@@ -12,6 +12,10 @@ import { ProposalsPage } from '../features/quotes/ProposalsPage';
 import { QuoteViewPage } from '../features/quotes/QuoteViewPage';
 import { QuotePage } from '../features/quotes/QuotePage';
 import { CompanyPage } from '../features/settings/CompanyPage';
+import { InterfacePage } from '../features/settings/InterfacePage';
+import { ProfilePage } from '../features/settings/ProfilePage';
+import { QuoteSettingsPage } from '../features/settings/QuoteSettingsPage';
+import { OnlyFor, SettingsIndex, SettingsLayout } from '../features/settings/SettingsLayout';
 import { StudioPage } from '../features/studio/StudioPage';
 import { PasswordForm } from '../features/auth/PasswordForm';
 import { TeamPage } from '../features/team/TeamPage';
@@ -21,11 +25,6 @@ import { NotFoundPage } from '../pages/SectionPages';
 import { DesignerPage } from '../pages/DesignerPage';
 import { LogoMark } from '../components/Logo';
 import { manageableRoles } from '../shared/roles';
-
-const TeamRoute = () => {
-  const { role } = useProfile();
-  return manageableRoles(role).length > 0 ? <TeamPage /> : <Navigate to="/" replace />;
-};
 
 export const App = () => {
   const { state, reload, signOut } = useAuth();
@@ -83,24 +82,44 @@ export const App = () => {
         <Route path="projects/:id/studio" element={<StudioPage />} />
         <Route path="projects/:id/estimate" element={<EstimatePage />} />
         <Route path="projects/:id/quote" element={<QuotePage />} />
-        <Route path="settings" element={<CompanyPage />} />
+        <Route path="settings" element={<SettingsLayout />}>
+          <Route index element={<SettingsIndex />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route
+            path="shop"
+            element={
+              <OnlyFor allow={(r) => r === 'owner'}>
+                <CompanyPage />
+              </OnlyFor>
+            }
+          />
+          <Route
+            path="quotes"
+            element={
+              <OnlyFor allow={(r) => r === 'owner'}>
+                <QuoteSettingsPage />
+              </OnlyFor>
+            }
+          />
+          <Route
+            path="team"
+            element={
+              <OnlyFor allow={(r) => manageableRoles(r).length > 0}>
+                <TeamPage />
+              </OnlyFor>
+            }
+          />
+          <Route path="interface" element={<InterfacePage />} />
+        </Route>
         <Route path="proposals" element={<ProposalsPage />} />
         <Route path="quotes/:id" element={<QuoteViewPage />} />
-        <Route
-          path="password"
-          element={
-            <div className="page">
-              <h1>{t('Смена пароля')}</h1>
-              <PasswordForm />
-            </div>
-          }
-        />
+        <Route path="password" element={<Navigate to="/settings/profile" replace />} />
         <Route path="customers" element={<CustomersPage />} />
         <Route path="customers/:id" element={<CustomerPage />} />
         <Route path="catalog" element={<CatalogPage />} />
         <Route path="catalog/new" element={<NewProductPage />} />
         <Route path="catalog/:id" element={<ProductPage />} />
-        <Route path="team" element={<TeamRoute />} />
+        <Route path="team" element={<Navigate to="/settings/team" replace />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="/login" element={<Navigate to="/" replace />} />

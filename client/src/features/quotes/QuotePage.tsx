@@ -4,6 +4,7 @@ import { useResource } from '../../components/useResource';
 import { t } from '../../i18n';
 import type { Estimate } from '../estimates/model';
 import type { ProjectDetails } from '../projects/model';
+import type { Company } from '../settings/model';
 import type { Quote } from './model';
 import { QuoteForm } from './QuoteForm';
 import { QuoteList } from './QuoteList';
@@ -17,6 +18,7 @@ export const QuotePage = () => {
   const estimates = useResource<{ items: Estimate[]; pageInfo: PageInfo }>(
     `/projects/${projectId}/estimates?limit=100`,
   );
+  const company = useResource<{ company: Company }>('/company');
   const reviseId = search.get('revise');
   const previous = useResource<{ quote: Quote }>(
     reviseId ? `/quotes/${encodeURIComponent(reviseId)}` : '/me',
@@ -26,7 +28,7 @@ export const QuotePage = () => {
   const estimate = requested
     ? estimates.data?.items.find((e) => e.id === requested)
     : estimates.data?.items[0];
-  const ready = project.data && estimate && (!reviseId || previous.data?.quote);
+  const ready = project.data && estimate && company.data && (!reviseId || previous.data?.quote);
 
   return (
     <div className="page">
@@ -50,6 +52,7 @@ export const QuotePage = () => {
           estimate={estimate}
           roomVersion={project.data!.rooms[0]?.version}
           previous={reviseId ? previous.data?.quote : undefined}
+          defaultTerms={company.data!.company.defaultTerms ?? ''}
         />
       )}
       {project.data && <QuoteList projectId={project.data.project.id} version={0} />}

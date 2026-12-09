@@ -10,11 +10,8 @@ import { STATUSES, type ProjectListItem } from './model';
 import { NewProjectForm } from './NewProjectForm';
 import { ProjectCard } from './ProjectCard';
 import { ProjectTable } from './ProjectTable';
+import { getProjectsView, setProjectsView, type ProjectsView } from './view';
 import { useProjectActions } from './useProjectActions';
-
-const VIEW_KEY = 'ap:projects-view';
-
-const savedView = () => (localStorage.getItem(VIEW_KEY) === 'table' ? 'table' : 'grid');
 
 export const ProjectsPage = () => {
   const [search, setSearch] = useSearchParams();
@@ -25,7 +22,7 @@ export const ProjectsPage = () => {
     sort: 'updated',
   });
   const [page, setPage] = useState(1);
-  const [view, setView] = useState(savedView);
+  const [view, setView] = useState<ProjectsView>(getProjectsView);
   const [version, setVersion] = useState(0);
   const query = useDebounced(filters.query);
   const creating = search.get('new') === '1';
@@ -49,7 +46,7 @@ export const ProjectsPage = () => {
     setPage(1);
   };
   const choose = (next: 'grid' | 'table') => {
-    localStorage.setItem(VIEW_KEY, next);
+    setProjectsView(next);
     setView(next);
   };
   const filtered = Boolean(query) || filters.status !== 'all' || filters.archived === 'true';

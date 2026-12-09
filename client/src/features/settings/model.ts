@@ -8,6 +8,8 @@ export interface Company {
   phone: string | null;
   email: string | null;
   logo: FileLinks | null;
+  quoteValidityDays: number;
+  defaultTerms: string | null;
   /** Названия незаполненных обязательных реквизитов. */
   missingForQuote: string[];
 }

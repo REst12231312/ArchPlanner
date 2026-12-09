@@ -1,0 +1,61 @@
+@layer components {
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding-bottom: 0;
+    margin-bottom: 24px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .tabs a {
+    padding: 10px 16px;
+    margin-bottom: -1px;
+    font-weight: 500;
+    color: var(--color-muted);
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+  }
+  .tabs a:hover {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .tabs a.active {
+    color: var(--color-ink);
+    border-bottom-color: var(--color-cyan);
+  }
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 440px));
+    gap: 32px;
+    align-items: start;
+  }
+
+  /* Подсказка новому пользователю */
+  .tip {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 14px;
+    margin: 10px 14px 0;
+    background: var(--color-sky);
+    border: 1px solid rgb(0 180 240 / 30%);
+    border-radius: var(--radius-md);
+    animation: var(--animate-rise);
+  }
+  .tip svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--color-cyan-ink);
+  }
+  .tip p {
+    flex: 1;
+    margin: 0;
+  }
+  .tip button {
+    flex: none;
+    width: 28px;
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+  }
+}
