@@ -1,0 +1,131 @@
+/* Темы. Светлая — по умолчанию; тёмная включается атрибутом data-theme="dark" на <html>.
+   Файл собирается из theme-build: значения светлой темы повторены для листа предложения и печати. */
+:root {
+  color-scheme: light;
+  --page: #f4f7fa;
+  --surface: #fff;
+  --surface-glass: rgb(255 255 255 / 88%);
+  --field: #fff;
+  --text: #05080b;
+  --label: #172836;
+  --solid: #0e1a24;
+  --solid-text: #fff;
+  --pressed: #0e1a24;
+  --pressed-text: #fff;
+  --thumb-from: #fff;
+  --thumb-to: #e3ebf1;
+  --scene-from: #fff;
+  --scene-mid: #e6edf2;
+  --scene-to: #cfdae3;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #05080b;
+  --surface: #0e1a24;
+  --surface-glass: rgb(14 26 36 / 88%);
+  --field: #0a131b;
+  --text: #e8f1f7;
+  --label: #b9c9d6;
+  --solid: #1d3446;
+  --solid-text: #fff;
+  --pressed: #00b4f0;
+  --pressed-text: #05080b;
+  --thumb-from: #1b3042;
+  --thumb-to: #0f1c27;
+  --scene-from: #1d3446;
+  --scene-mid: #0f1d28;
+  --scene-to: #08111a;
+  --color-mist: #132330;
+  --color-sky: #0b2838;
+  --color-line: #1d3040;
+  --color-line-strong: #2d465a;
+  --color-muted: #9db0c1;
+  --color-faint: #8a9db0;
+  --color-cyan-ink: #4cc8f5;
+  --color-success: #4fd197;
+  --color-success-soft: #0f2c21;
+  --color-danger: #ff8d96;
+  --color-danger-soft: #351a1f;
+  --color-warning: #ffc566;
+  --color-warning-soft: #33270b;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px -12px rgb(0 0 0 / 60%);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 45%), 0 18px 40px -16px rgb(0 0 0 / 70%);
+}
+
+/* Лист коммерческого предложения всегда светлый, как бумага. */
+[data-theme='dark'] .paper {
+  color-scheme: light;
+  --page: #f4f7fa;
+  --surface: #fff;
+  --surface-glass: rgb(255 255 255 / 88%);
+  --field: #fff;
+  --text: #05080b;
+  --label: #172836;
+  --solid: #0e1a24;
+  --solid-text: #fff;
+  --thumb-from: #fff;
+  --thumb-to: #e3ebf1;
+  --scene-from: #fff;
+  --scene-mid: #e6edf2;
+  --scene-to: #cfdae3;
+
+  --color-mist: #f4f7fa;
+  --color-sky: #f0faff;
+  --color-line: #e4ebf0;
+  --color-line-strong: #cbd8e1;
+  --color-muted: #56677a;
+  --color-faint: #718096;
+  --color-cyan-ink: #006a97;
+  --color-success: #11734a;
+  --color-success-soft: #e8f7ef;
+  --color-danger: #ad2531;
+  --color-danger-soft: #fdeeef;
+  --color-warning: #855400;
+  --color-warning-soft: #fff6e0;
+  color: var(--text);
+}
+
+@media print {
+  :root[data-theme='dark'] {
+    color-scheme: light;
+    --page: #f4f7fa;
+    --surface: #fff;
+    --surface-glass: rgb(255 255 255 / 88%);
+    --field: #fff;
+    --text: #05080b;
+    --label: #172836;
+    --solid: #0e1a24;
+    --solid-text: #fff;
+    --thumb-from: #fff;
+    --thumb-to: #e3ebf1;
+    --scene-from: #fff;
+    --scene-mid: #e6edf2;
+    --scene-to: #cfdae3;
+
+    --color-mist: #f4f7fa;
+    --color-sky: #f0faff;
+    --color-line: #e4ebf0;
+    --color-line-strong: #cbd8e1;
+    --color-muted: #56677a;
+    --color-faint: #718096;
+    --color-cyan-ink: #006a97;
+    --color-success: #11734a;
+    --color-success-soft: #e8f7ef;
+    --color-danger: #ad2531;
+    --color-danger-soft: #fdeeef;
+    --color-warning: #855400;
+    --color-warning-soft: #fff6e0;
+  }
+}
+
+/* Тёмная тема: мелкие доработки. */
+[data-theme='dark'] .sidebar {
+  border-right: 1px solid var(--color-line);
+}
+[data-theme='dark'] .hero {
+  border: 1px solid var(--color-line);
+}
+[data-theme='dark'] img {
+  filter: none;
+}

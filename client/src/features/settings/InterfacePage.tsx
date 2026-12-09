@@ -1,5 +1,6 @@
-import { hasKazakh, language, setLanguage, t } from '../../i18n';
+import { LANGUAGES, language, setLanguage, t, type Language } from '../../i18n';
 import { useState } from 'react';
+import { getTheme, setTheme, type Theme } from '../../theme';
 import { resetTips } from '../../components/Tip';
 import { useToast } from '../../components/toast';
 import { getProjectsView, setProjectsView } from '../projects/view';
@@ -7,6 +8,7 @@ import { getProjectsView, setProjectsView } from '../projects/view';
 export const InterfacePage = () => {
   const notify = useToast();
   const [view, setView] = useState(getProjectsView);
+  const [theme, setThemeState] = useState<Theme>(getTheme);
 
   return (
     <section>
@@ -28,19 +30,41 @@ export const InterfacePage = () => {
             <option value="table">{t('Таблицей')}</option>
           </select>
         </div>
-        {hasKazakh && (
-          <div className="field">
-            <label htmlFor="language">{t('Язык')}</label>
-            <select
-              id="language"
-              value={language}
-              onChange={(e) => setLanguage(e.target.value === 'kk' ? 'kk' : 'ru')}
-            >
-              <option value="ru">{t('Русский')}</option>
-              <option value="kk">{t('Қазақша')}</option>
-            </select>
-          </div>
-        )}
+        <div className="field">
+          <label htmlFor="theme">{t('Тема оформления')}</label>
+          <select
+            id="theme"
+            value={theme}
+            onChange={(e) => {
+              const next =
+                e.target.value === 'dark'
+                  ? 'dark'
+                  : e.target.value === 'light'
+                    ? 'light'
+                    : 'system';
+              setTheme(next);
+              setThemeState(next);
+            }}
+          >
+            <option value="system">{t('Как в системе')}</option>
+            <option value="light">{t('Светлая')}</option>
+            <option value="dark">{t('Тёмная')}</option>
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="language">{t('Язык')}</label>
+          <select
+            id="language"
+            value={language}
+            onChange={(e) => setLanguage(e.target.value as Language)}
+          >
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code} lang={l.code}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </div>
         <p>
           <button
             type="button"

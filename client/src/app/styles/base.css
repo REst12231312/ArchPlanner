@@ -3,8 +3,8 @@
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 1.5;
-    color: var(--color-ink);
-    background: var(--color-mist);
+    color: var(--text);
+    background: var(--page);
     -webkit-font-smoothing: antialiased;
   }
   h1,
@@ -35,7 +35,8 @@
     text-decoration: underline;
   }
   /* Ссылка внутри текста отличается не только цветом. */
-  p a:not([class]) {
+  p a:not([class]),
+  .feed a {
     text-decoration: underline;
   }
   ol {

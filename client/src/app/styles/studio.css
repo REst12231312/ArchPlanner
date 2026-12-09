@@ -86,7 +86,7 @@
     min-height: 0;
     padding: 16px;
     overflow: auto;
-    background: #fff;
+    background: var(--surface);
     animation: var(--animate-rise);
   }
   .studio-left {
@@ -109,7 +109,12 @@
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    background: radial-gradient(120% 100% at 50% 0%, #fff 0%, #e6edf2 55%, #cfdae3 100%);
+    background: radial-gradient(
+      120% 100% at 50% 0%,
+      var(--scene-from) 0%,
+      var(--scene-mid) 55%,
+      var(--scene-to) 100%
+    );
   }
   .scene .plan {
     height: 100%;
@@ -152,9 +157,9 @@
     padding: 5px 12px;
     margin: 0;
     font-size: 12px;
-    color: var(--color-slate-soft);
+    color: var(--label);
     pointer-events: none;
-    background: rgb(255 255 255 / 85%);
+    background: var(--surface-glass);
     border-radius: 99px;
     backdrop-filter: blur(6px);
   }
@@ -180,9 +185,9 @@
     border-radius: 99px;
   }
   .chips button[aria-pressed='true'] {
-    color: #fff;
-    background: var(--color-slate-deep);
-    border-color: var(--color-slate-deep);
+    color: var(--pressed-text);
+    background: var(--pressed);
+    border-color: var(--pressed);
   }
   .swatches {
     display: grid;
@@ -249,7 +254,7 @@
   .variants {
     padding: 10px 14px;
     overflow-x: auto;
-    background: #fff;
+    background: var(--surface);
     border-top: 1px solid var(--color-line);
   }
   .variants > p {

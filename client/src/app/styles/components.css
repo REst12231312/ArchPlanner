@@ -8,7 +8,8 @@
     min-height: 36px;
     padding: 6px 14px;
     font-weight: 500;
-    background: #fff;
+    color: var(--text);
+    background: var(--surface);
     border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-sm);
     cursor: pointer;
@@ -67,7 +68,8 @@
     width: 100%;
     min-height: 40px;
     padding: 8px 12px;
-    background: #fff;
+    color: var(--text);
+    background: var(--field);
     border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-sm);
     transition:
@@ -121,7 +123,7 @@
   .field > label {
     font-size: 13px;
     font-weight: 500;
-    color: var(--color-slate-soft);
+    color: var(--label);
   }
   .field select {
     width: 100%;
@@ -172,7 +174,7 @@
   .card {
     max-width: 440px;
     padding: 24px;
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-soft);
@@ -186,7 +188,7 @@
     margin-bottom: 20px;
     color: var(--color-muted);
     text-align: center;
-    background: linear-gradient(180deg, #fff, var(--color-sky));
+    background: linear-gradient(180deg, var(--surface), var(--color-sky));
     border: 1px dashed var(--color-line-strong);
     border-radius: var(--radius-lg);
   }
@@ -196,7 +198,7 @@
     width: 100%;
     margin-bottom: 24px;
     overflow: hidden;
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--color-line);
     border-collapse: separate;
     border-spacing: 0;
@@ -278,7 +280,12 @@
   }
   .skeleton i {
     height: 14px;
-    background: linear-gradient(90deg, var(--color-line) 25%, #fff 50%, var(--color-line) 75%);
+    background: linear-gradient(
+      90deg,
+      var(--color-line) 25%,
+      var(--surface) 50%,
+      var(--color-line) 75%
+    );
     background-size: 300% 100%;
     border-radius: 6px;
     animation: shimmer 1.3s linear infinite;

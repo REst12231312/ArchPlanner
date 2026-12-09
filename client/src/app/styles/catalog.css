@@ -16,7 +16,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-soft);
@@ -61,7 +61,7 @@
     position: absolute;
     top: 10px;
     left: 10px;
-    background: rgb(255 255 255 / 92%);
+    background: var(--surface-glass);
   }
   .covering-card .body {
     flex: 1;
@@ -100,7 +100,7 @@
   .specs li {
     padding: 2px 8px;
     font-size: 12px;
-    color: var(--color-slate-soft);
+    color: var(--label);
     background: var(--color-mist);
     border-radius: 6px;
   }

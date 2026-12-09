@@ -14,7 +14,8 @@ import {
 import { Suspense, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth, useProfile } from '../features/auth/context';
-import { hasKazakh, language, otherLanguageName, setLanguage, t } from '../i18n';
+import { ThemeToggle } from './ThemeToggle';
+import { nextLanguage, setLanguage, t } from '../i18n';
 import { errorMessage } from '../services/api';
 import { ROLE_LABELS } from '../shared/roles';
 import { Logo, LogoMark } from './Logo';
@@ -99,6 +100,7 @@ export const AppShell = () => {
               {ROLE_LABELS[role]} · {company.name}
             </span>
           </span>
+          <ThemeToggle />
           <button
             type="button"
             aria-label={t('Выйти')}
@@ -108,11 +110,16 @@ export const AppShell = () => {
             <LogOut size={16} />
           </button>
         </div>
-        {hasKazakh && (
-          <button type="button" onClick={() => setLanguage(language === 'kk' ? 'ru' : 'kk')}>
-            {otherLanguageName}
-          </button>
-        )}
+        <button
+          type="button"
+          className="language-switch"
+          aria-label={`${nextLanguage.code.toUpperCase()} — ${nextLanguage.name}`}
+          title={nextLanguage.name}
+          lang={nextLanguage.code}
+          onClick={() => setLanguage(nextLanguage.code)}
+        >
+          {nextLanguage.code.toUpperCase()}
+        </button>
       </div>
 
       <main className="content">

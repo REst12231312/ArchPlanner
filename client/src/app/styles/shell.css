@@ -213,7 +213,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     min-height: 100dvh;
-    background: #fff;
+    background: var(--surface);
   }
   .auth-brand {
     position: relative;

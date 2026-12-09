@@ -16,11 +16,11 @@
     border-bottom: 2px solid transparent;
   }
   .tabs a:hover {
-    color: var(--color-ink);
+    color: var(--text);
     text-decoration: none;
   }
   .tabs a.active {
-    color: var(--color-ink);
+    color: var(--text);
     border-bottom-color: var(--color-cyan);
   }
   .settings-grid {

@@ -7,6 +7,7 @@ import ts from 'typescript';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const clientSrc = join(root, 'client/src');
 export const DICTIONARY = join(clientSrc, 'i18n/kk.json');
+export const DICTIONARY_EN = join(clientSrc, 'i18n/en.json');
 
 const CYRILLIC = /[А-Яа-яЁё]/;
 
@@ -159,11 +160,21 @@ const wrap = () => {
 };
 
 const sync = () => {
-  const current = JSON.parse(readFileSync(DICTIONARY, 'utf8'));
-  const next = Object.fromEntries(collectKeys().map((key) => [key, current[key] ?? '']));
-  writeFileSync(DICTIONARY, `${JSON.stringify(next, null, 2)}\n`);
-  const done = Object.values(next).filter(Boolean).length;
-  console.log(`Строк: ${Object.keys(next).length}, переведено: ${done}`);
+  const keys = collectKeys();
+  for (const [name, path] of [
+    ['kk', DICTIONARY],
+    ['en', DICTIONARY_EN],
+  ]) {
+    const current = JSON.parse(readFileSync(path, 'utf8'));
+    const next = Object.fromEntries(keys.map((key) => [key, current[key] ?? '']));
+    writeFileSync(
+      path,
+      `${JSON.stringify(next, null, 2)}
+`,
+    );
+    const done = Object.values(next).filter(Boolean).length;
+    console.log(`${name}: строк ${Object.keys(next).length}, переведено ${done}`);
+  }
 };
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

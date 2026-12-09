@@ -36,7 +36,7 @@
     height: 100%;
     padding: 10px 10px 14px;
     color: inherit;
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-soft);
@@ -121,11 +121,11 @@
     display: block;
     width: 100%;
     max-height: 520px;
-    fill: var(--color-slate-deep);
+    fill: var(--text);
   }
   .plan-floor {
     fill: var(--color-sky);
-    stroke: var(--color-slate-deep);
+    stroke: var(--text);
   }
   .plan-dimension {
     fill: none;
