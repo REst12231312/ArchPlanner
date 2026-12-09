@@ -1,4 +1,3 @@
-import sharp from 'sharp';
 import { register } from '../src/modules/auth/auth.service.js';
 import type { AuthContext } from '../src/modules/auth/session.js';
 import { companyService } from '../src/modules/company/company.service.js';
@@ -7,6 +6,7 @@ import { filesService } from '../src/modules/files/files.service.js';
 import type { Storage } from '../src/modules/files/storage.js';
 import { createProductSchema } from '../src/modules/products/products.schema.js';
 import { productsService } from '../src/modules/products/products.service.js';
+import { plankTexture } from '../src/modules/products/texture.js';
 import { projectsService } from '../src/modules/projects/projects.service.js';
 import type { Db } from '../src/shared/db.js';
 
@@ -38,20 +38,6 @@ const PRODUCTS: Row[] = [
   ['Демо Паркет клён', 'parquet', 22800, 'm2', null, 12, '#c9a271'],
   ['Демо Линолеум бытовой', 'linoleum', 3900, 'm2', null, 5, '#b3a58f'],
 ];
-
-/** Простая «доска» из пяти планок: заменяется настоящей текстурой товара. */
-const texture = (color: string) => {
-  const planks = Array.from({ length: 5 }, (_, i) => {
-    const y = i * 96;
-    const joint = 90 + ((i * 197) % 460);
-    return `<rect y="${y}" width="640" height="96" fill="${color}" />
-      <rect y="${y}" width="640" height="96" fill="${i % 2 ? '#000' : '#fff'}" opacity="0.07" />
-      <rect y="${y}" width="640" height="2" fill="#000" opacity="0.35" />
-      <rect x="${joint}" y="${y}" width="2" height="96" fill="#000" opacity="0.35" />`;
-  }).join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480">${planks}</svg>`;
-  return sharp(Buffer.from(svg)).png().toBuffer();
-};
 
 /** Создаёт демо-компанию. Возвращает false, если она уже есть. */
 export const seedDemo = async (db: Db, storage: Storage, email = DEMO_EMAIL) => {
@@ -94,7 +80,7 @@ export const seedDemo = async (db: Db, storage: Storage, email = DEMO_EMAIL) => 
   let firstProductId = '';
   for (const [index, row] of PRODUCTS.entries()) {
     const [name, category, tenge, saleUnit, packAreaM2, waste, color] = row;
-    const file = await files.upload(await texture(color), 'texture');
+    const file = await files.upload(await plankTexture(color), 'texture');
     const product = await products.create(
       createProductSchema.parse({
         name,

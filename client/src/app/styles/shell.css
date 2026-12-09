@@ -329,6 +329,7 @@
   @media (max-width: 860px) {
     .auth {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
     }
     .auth-brand {
       padding: 24px;

@@ -25,6 +25,9 @@
 | GET /products/brands                 | вход             | —                                                                             | 200 items (производители)          |
 | GET /products/:id                    | вход             | —                                                                             | 200 product                        |
 | POST /products                       | owner, admin     | поля товара                                                                   | 201 product                        |
+| GET /products/import/template        | вход             | —                                                                             | 200 text/csv (образец)             |
+| POST /products/import                | owner, admin     | тело text/csv (до 1 МБ, 1000 строк), query apply=1                            | 200 отчёт по строкам               |
+| POST /products/starter               | owner, admin     | —                                                                             | 200 created, skipped               |
 | PATCH /products/:id                  | owner, admin     | часть полей, active                                                           | 200 product                        |
 | POST /files                          | owner, admin     | purpose (image, texture; logo — только owner), тело — сам файл                | 201 file: id, url, thumbUrl        |
 | GET /files/:id                       | вход             | variant (original, thumb)                                                     | 200 image/webp                     |

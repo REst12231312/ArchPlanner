@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { locale, t } from '../../i18n';
 import { formatMoney } from '../../shared/money';
-import { AVAILABILITY, characteristics, priceLabel, type Product } from './model';
+import { AVAILABILITY, CATEGORIES, characteristics, priceLabel, type Product } from './model';
 
 export const AvailabilityBadge = ({ value }: { value: Product['availability'] }) => (
   <span className={`badge ${value}`}>{AVAILABILITY[value]}</span>
@@ -32,7 +32,7 @@ export const ProductCard = ({ product }: { product: Product }) => {
         <AvailabilityBadge value={product.availability} />
       </div>
       <div className="body">
-        <p className="brand-line">{product.brand ?? t('Без производителя')}</p>
+        <p className="brand-line">{product.brand ?? CATEGORIES[product.category]}</p>
         <h3>
           <Link to={`/catalog/${product.id}`} className="stretched">
             {product.name}

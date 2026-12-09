@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from '../components/AppShell';
 import { useAuth } from '../features/auth/context';
 import { CatalogPage } from '../features/catalog/CatalogPage';
+import { ImportPage } from '../features/catalog/ImportPage';
 import { NewProductPage, ProductPage } from '../features/catalog/ProductPages';
 import { CustomerPage, CustomersPage } from '../features/customers/CustomerPages';
 import { EstimatePage } from '../features/estimates/EstimatePage';
@@ -117,6 +118,7 @@ export const App = () => {
         <Route path="customers" element={<CustomersPage />} />
         <Route path="customers/:id" element={<CustomerPage />} />
         <Route path="catalog" element={<CatalogPage />} />
+        <Route path="catalog/import" element={<ImportPage />} />
         <Route path="catalog/new" element={<NewProductPage />} />
         <Route path="catalog/:id" element={<ProductPage />} />
         <Route path="team" element={<Navigate to="/settings/team" replace />} />

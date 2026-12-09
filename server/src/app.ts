@@ -50,7 +50,7 @@ export const createApp = ({
   app.use('/api/v1', authRouter(db, sessions, rateLimits));
   app.use('/api/v1', membersRouter(db, sessions));
   app.use('/api/v1', filesRouter(db, sessions, storage));
-  app.use('/api/v1', productsRouter(db, sessions));
+  app.use('/api/v1', productsRouter(db, sessions, storage));
   app.use('/api/v1', customersRouter(db, sessions));
   app.use('/api/v1', projectsRouter(db, sessions));
   app.use('/api/v1', estimatesRouter(db, sessions));

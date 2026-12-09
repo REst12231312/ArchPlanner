@@ -1,9 +1,10 @@
-import { Plus } from 'lucide-react';
+import { FileUp, Plus, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { LoadState, Pagination, type PageInfo } from '../../components/states';
 import { useDebounced } from '../../components/useDebounced';
 import { useResource } from '../../components/useResource';
+import { api, errorMessage } from '../../services/api';
 import { t } from '../../i18n';
 import { canManageCatalog } from '../../shared/roles';
 import { useProfile } from '../auth/context';
@@ -58,6 +59,18 @@ export const CatalogPage = () => {
     setFilters({ ...filters, ...patch });
     setPage(1);
   };
+  const [starter, setStarter] = useState({ busy: false, error: '' });
+  const addStarter = async () => {
+    setStarter({ busy: true, error: '' });
+    try {
+      await api('/products/starter', { method: 'POST' });
+      setStarter({ busy: false, error: '' });
+      list.reload();
+      brands.reload();
+    } catch (error) {
+      setStarter({ busy: false, error: errorMessage(error) });
+    }
+  };
   const filtered = Object.entries(filters).some(([k, v]) => v !== EMPTY[k as keyof Filters]);
 
   return (
@@ -70,10 +83,16 @@ export const CatalogPage = () => {
           </p>
         </div>
         {canManageCatalog(role) && (
-          <Link to="/catalog/new" className="action">
-            <Plus size={18} aria-hidden="true" />
-            {t('Добавить товар')}
-          </Link>
+          <div className="quote-actions">
+            <Link to="/catalog/import" className="secondary">
+              <FileUp size={18} aria-hidden="true" />
+              {t('Импорт CSV')}
+            </Link>
+            <Link to="/catalog/new" className="action">
+              <Plus size={18} aria-hidden="true" />
+              {t('Добавить товар')}
+            </Link>
+          </div>
         )}
       </div>
 
@@ -152,6 +171,30 @@ export const CatalogPage = () => {
       <LoadState {...list} />
       {list.data?.items.length === 0 && (
         <p className="empty">{filtered ? t('Ничего не найдено.') : t('Товаров пока нет.')}</p>
+      )}
+      {list.data?.items.length === 0 && !filtered && canManageCatalog(role) && (
+        <section className="card starter">
+          <h2>{t('Быстрый старт')}</h2>
+          <p>
+            {t(
+              'Добавьте типовой каталог: ламинат, кварцвинил, паркетная доска и линолеум без брендов, с простыми текстурами. Цены ориентировочные — замените их своими. Либо загрузите свой прайс из CSV.',
+            )}
+          </p>
+          <button
+            type="button"
+            className="action"
+            disabled={starter.busy}
+            onClick={() => void addStarter()}
+          >
+            <Sparkles size={18} aria-hidden="true" />
+            {starter.busy ? t('Добавляем…') : t('Добавить типовой каталог')}
+          </button>
+          {starter.error && (
+            <p className="alert" role="alert">
+              {starter.error}
+            </p>
+          )}
+        </section>
       )}
       <ul className="covering-grid">
         {list.data?.items.map((product) => (
