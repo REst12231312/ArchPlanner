@@ -3,6 +3,7 @@ import { listQuerySchema, nameSchema, optionalText } from '../../shared/validati
 
 export const CATEGORIES = ['laminate', 'vinyl', 'parquet', 'linoleum', 'other'] as const;
 const saleUnit = z.enum(['pack', 'm2']);
+const availability = z.enum(['in_stock', 'on_order']);
 
 /** Верхние границы предварительные: подтвердить с магазинами (ТЗ, раздел 16). */
 export const LIMITS = { priceMinor: 1_000_000_000_000, packAreaM2: 1000, wastePercent: 50 };
@@ -21,6 +22,10 @@ const fields = {
   textureFileId: z.uuid().nullable(),
   textureWidthM: z.number().min(0.01).max(20).multipleOf(0.001).nullable(),
   textureHeightM: z.number().min(0.01).max(20).multipleOf(0.001).nullable(),
+  /** Отметка для менеджера, а не складской учёт: на расчёт не влияет. */
+  availability,
+  thicknessMm: z.number().min(0.1).max(100).multipleOf(0.01).nullable(),
+  wearClass: optionalText(20),
 };
 
 export const createProductSchema = z.strictObject({
@@ -33,6 +38,9 @@ export const createProductSchema = z.strictObject({
   textureFileId: fields.textureFileId.default(null),
   textureWidthM: fields.textureWidthM.default(null),
   textureHeightM: fields.textureHeightM.default(null),
+  availability: availability.default('in_stock'),
+  thicknessMm: fields.thicknessMm.default(null),
+  wearClass: fields.wearClass.default(null),
 });
 
 export const updateProductSchema = z
@@ -43,6 +51,9 @@ export const updateProductSchema = z
 export const productQuerySchema = listQuerySchema.extend({
   saleUnit: saleUnit.optional(),
   category: z.enum(CATEGORIES).optional(),
+  brand: z.string().trim().max(100).optional(),
+  availability: availability.optional(),
+  sort: z.enum(['name', 'price_asc', 'price_desc', 'new']).default('name'),
 });
 
 export type ProductInput = z.infer<typeof createProductSchema>;

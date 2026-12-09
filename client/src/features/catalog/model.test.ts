@@ -13,6 +13,9 @@ const form = {
   defaultWastePercent: '10',
   textureWidthM: '',
   textureHeightM: '',
+  availability: 'in_stock',
+  thicknessMm: '',
+  wearClass: '',
 };
 
 describe('форма товара', () => {

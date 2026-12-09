@@ -150,7 +150,7 @@ describe('коммерческое предложение', () => {
       '13 200 ₸',
       '132 000 ₸',
       'Самовывоз',
-      'Без учёта НДС',
+      'Без учёта НДС и подрезки',
     ]) {
       expect(text).toContain(part);
     }
@@ -235,5 +235,94 @@ describe('коммерческое предложение', () => {
     expect((await s.create({ estimateId: other.estimateId })).status).toBe(404);
     expect((await s.create({ estimateId: foreign.estimateId })).status).toBe(404);
     expect((await s.create({}, b)).status).toBe(404);
+  });
+});
+
+const delivery = { label: 'Доставка', amountMinor: 500_000 };
+
+describe('скидка, доплаты и версии', () => {
+  it('скидка применяется к материалам, доплаты — сверху; всё попадает в PDF', async () => {
+    const s = await setup();
+    const res = await s.create({
+      discountPercent: 7.5,
+      extras: [delivery, { label: 'Монтаж', amountMinor: 1_000_000 }],
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.quote).toMatchObject({
+      subtotalMinor: 13_200_000,
+      discountPercent: 7.5,
+      discountMinor: 990_000,
+      totalMinor: 13_710_000,
+      revisionOf: null,
+    });
+    const text = await textOf((await download(a, res.body.quote.id)).body as Buffer);
+    for (const part of ['Скидка 7,5 %', '9 900 ₸', 'Доставка', 'Монтаж', '137 100 ₸']) {
+      expect(text).toContain(part);
+    }
+  });
+
+  it('скидку менеджер дать не может, доплату — может', async () => {
+    const s = await setup();
+    expect((await s.create({ discountPercent: 1 }, manager)).status).toBe(403);
+    const res = await s.create({ extras: [delivery] }, manager);
+    expect(res.body.quote.totalMinor).toBe(13_700_000);
+  });
+
+  it.each([
+    { discountPercent: -1 },
+    { discountPercent: 51 },
+    { discountPercent: 1.005 },
+    { extras: [{ label: '', amountMinor: 1 }] },
+    { extras: [{ label: 'x', amountMinor: 0 }] },
+    { extras: [{ label: 'x', amountMinor: -5 }] },
+    { extras: Array.from({ length: 11 }, () => delivery) },
+  ])('отклоняет %o', async (patch) => {
+    expect((await (await setup()).create(patch)).status).toBe(400);
+  });
+
+  it('новая версия получает свой номер, а прежняя не меняется', async () => {
+    const s = await setup();
+    const first = (await s.create()).body.quote;
+    const second = (await s.create({ revisionOfId: first.id, discountPercent: 10 })).body.quote;
+
+    expect(second.number).not.toBe(first.number);
+    expect(second).toMatchObject({ revisionOf: first.number, revisionOfId: first.id });
+    expect((await a.get(`/quotes/${first.id}`)).body.quote).toEqual(first);
+    const text = await textOf((await download(a, second.id)).body as Buffer);
+    expect(text).toContain(`взамен № ${first.number}`);
+  });
+
+  it('версией чужого предложения или другого проекта воспользоваться нельзя', async () => {
+    const s = await setup();
+    const other = (await (await setup()).create()).body.quote;
+    expect((await s.create({ revisionOfId: other.id })).status).toBe(404);
+    expect((await s.create({ revisionOfId: randomUUID() })).status).toBe(404);
+  });
+
+  it('предпросмотр совпадает с выпуском и ничего не сохраняет', async () => {
+    const s = await setup();
+    const body = { estimateId: s.estimateId, discountPercent: 5, extras: [delivery] };
+    const preview = await a.post(`/projects/${s.projectId}/quotes/preview`).send(body);
+    expect(preview.status).toBe(200);
+    expect(preview.body.document.number).toBeNull();
+    expect(await db.quote.count({ where: { projectId: s.projectId } })).toBe(0);
+
+    const { quote } = (await s.create(body)).body;
+    expect(preview.body.document.totalMinor).toBe(quote.totalMinor);
+    expect(preview.body.document.items).toEqual(quote.items);
+    expect((await b.post(`/projects/${s.projectId}/quotes/preview`).send(body)).status).toBe(404);
+  });
+
+  it('общий список: поиск по номеру и клиенту, только своя компания', async () => {
+    const s = await setup();
+    const { quote } = (await s.create()).body;
+    const ids = async (client: Client, query: string) =>
+      (await client.get(`/quotes?limit=100&query=${encodeURIComponent(query)}`)).body.items.map(
+        (q: { id: string }) => q.id,
+      );
+
+    expect(await ids(a, quote.number)).toEqual([quote.id]);
+    expect(await ids(a, 'ұлан')).toContain(quote.id);
+    expect(await ids(b, '')).not.toContain(quote.id);
   });
 });

@@ -1,0 +1,180 @@
+/* Предложения: форма рядом с «листом бумаги» и печать только этого листа. */
+@layer components {
+  .quote-layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 1100px) {
+    .quote-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .quote-form .note {
+    margin-bottom: 16px;
+  }
+  .extra {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 110px 40px;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .extra button {
+    padding: 0;
+  }
+  .stale {
+    opacity: 0.55;
+    transition: opacity 150ms;
+  }
+
+  .paper {
+    position: relative;
+    max-width: 780px;
+    padding: 44px 40px 36px;
+    overflow: hidden;
+    background: #fff;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lift);
+  }
+  /* Фирменная полоса, как в PDF. */
+  .paper::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 10px;
+    content: '';
+    background: linear-gradient(180deg, var(--color-slate-deep) 0 8px, var(--color-cyan) 8px 10px);
+  }
+  .paper header {
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .paper header strong {
+    font-family: var(--font-display);
+    font-size: 19px;
+    color: var(--color-slate-deep);
+  }
+  .paper header p {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--color-muted);
+  }
+  .paper h2 {
+    margin-bottom: 2px;
+    font-size: 20px;
+  }
+  .paper h3 {
+    margin: 0 0 4px;
+    font-size: 11px;
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .parties {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 14px 0;
+  }
+  .paper table {
+    margin-bottom: 14px;
+    box-shadow: none;
+  }
+  .paper th {
+    background: var(--color-sky);
+  }
+  .paper td small {
+    display: block;
+    color: var(--color-muted);
+  }
+  .paper tbody tr:hover {
+    background: none;
+  }
+  .sums {
+    max-width: 320px;
+    margin-left: auto;
+  }
+  .sums div {
+    grid-template-columns: 1fr auto;
+  }
+  .sums .grand {
+    padding: 10px 14px;
+    margin-top: 8px;
+    color: #fff;
+    background: var(--color-slate-deep);
+    border: 0;
+    border-radius: var(--radius-sm);
+  }
+  .sums .grand dt {
+    color: #fff;
+  }
+  .sums .grand dd {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .terms {
+    white-space: pre-wrap;
+  }
+
+  .quote-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  a.secondary {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 36px;
+    padding: 6px 14px;
+    font-weight: 500;
+    color: var(--color-ink);
+    background: #fff;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-sm);
+  }
+  a.secondary:hover {
+    text-decoration: none;
+    border-color: var(--color-cyan);
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  body {
+    background: #fff;
+  }
+  .sidebar,
+  .mobilebar,
+  .toasts,
+  .no-print {
+    display: none !important;
+  }
+  .shell {
+    display: block !important;
+    height: auto !important;
+  }
+  .content {
+    overflow: visible !important;
+  }
+  .page {
+    max-width: none;
+    padding: 0;
+    animation: none;
+  }
+  .paper {
+    max-width: none;
+    padding: 20px 0 0;
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

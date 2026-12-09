@@ -8,6 +8,8 @@ import { CustomerPage, CustomersPage } from '../features/customers/CustomerPages
 import { EstimatePage } from '../features/estimates/EstimatePage';
 import { ProjectPage } from '../features/projects/ProjectPage';
 import { ProjectsPage } from '../features/projects/ProjectsPage';
+import { ProposalsPage } from '../features/quotes/ProposalsPage';
+import { QuoteViewPage } from '../features/quotes/QuoteViewPage';
 import { QuotePage } from '../features/quotes/QuotePage';
 import { CompanyPage } from '../features/settings/CompanyPage';
 import { StudioPage } from '../features/studio/StudioPage';
@@ -82,6 +84,8 @@ export const App = () => {
         <Route path="projects/:id/estimate" element={<EstimatePage />} />
         <Route path="projects/:id/quote" element={<QuotePage />} />
         <Route path="settings" element={<CompanyPage />} />
+        <Route path="proposals" element={<ProposalsPage />} />
+        <Route path="quotes/:id" element={<QuoteViewPage />} />
         <Route
           path="password"
           element={

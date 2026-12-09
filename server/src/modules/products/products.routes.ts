@@ -15,6 +15,10 @@ export const productsRouter = (db: Db, sessions: Sessions) => {
     res.json(await productsService(db, getAuth(req)).list(productQuerySchema.parse(req.query)));
   });
 
+  router.get('/products/brands', ...read, async (req, res) => {
+    res.json({ items: await productsService(db, getAuth(req)).brands() });
+  });
+
   router.get('/products/:id', ...read, async (req, res) => {
     res.json({ product: await productsService(db, getAuth(req)).get(req.params.id) });
   });

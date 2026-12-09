@@ -1,21 +1,10 @@
 import { t } from '../../i18n';
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { LoadState, Pagination, type PageInfo } from '../../components/states';
 import { useResource } from '../../components/useResource';
 import { formatMoney } from '../../shared/money';
-
-export interface Quote {
-  id: string;
-  number: string;
-  issuedOn: string;
-  validUntil: string;
-  createdByName: string;
-  totalMinor: number;
-}
-
-const date = (iso: string) => iso.split('-').reverse().join('.');
-
-export const pdfUrl = (id: string) => `/api/v1/quotes/${id}/pdf`;
+import { dateLabel as date, pdfUrl, type Quote } from './model';
 
 export const QuoteList = ({ projectId, version }: { projectId: string; version: number }) => {
   const [page, setPage] = useState(1);
@@ -43,7 +32,9 @@ export const QuoteList = ({ projectId, version }: { projectId: string; version: 
           <tbody>
             {list.data.items.map((quote) => (
               <tr key={quote.id}>
-                <td>{quote.number}</td>
+                <td>
+                  <Link to={`/quotes/${quote.id}`}>{quote.number}</Link>
+                </td>
                 <td>{date(quote.issuedOn)}</td>
                 <td>{date(quote.validUntil)}</td>
                 <td>{quote.createdByName}</td>

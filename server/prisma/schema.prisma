@@ -127,6 +127,11 @@ model Product {
   saleUnit            SaleUnit
   packAreaM2          Decimal?             @db.Decimal(8, 3)
   defaultWastePercent Decimal              @db.Decimal(5, 2)
+  availability        Availability         @default(IN_STOCK)
+  thicknessMm         Decimal?             @db.Decimal(5, 2)
+  wearClass           String?              @db.VarChar(20)
+  /// Приведённая цена квадратного метра для показа и сортировки; в расчётах не участвует.
+  pricePerM2Minor     BigInt
   imageFileId         String?              @db.Uuid
   textureFileId       String?              @db.Uuid
   /// Физический размер фрагмента текстуры в метрах, если известен.
@@ -297,6 +302,14 @@ model Quote {
   author               User        @relation(fields: [createdBy], references: [id], onDelete: Restrict)
   pdfFile              FileAsset?  @relation(fields: [pdfFileId], references: [id], onDelete: Restrict)
   items                QuoteItem[]
+  discountPercent      Decimal     @default(0) @db.Decimal(5, 2)
+  discountMinor        BigInt      @default(0)
+  extrasMinor          BigInt      @default(0)
+  /// Доплаты: [{label, amountMinor}].
+  extrasJson           Json        @default("[]")
+  revisionOfId         String?     @db.Uuid
+  revisionOf           Quote?      @relation("QuoteRevision", fields: [revisionOfId], references: [id], onDelete: Restrict)
+  revisions            Quote[]     @relation("QuoteRevision")
 
   @@unique([companyId, number])
   @@index([projectId, createdAt])
@@ -330,4 +343,9 @@ model ActivityLog {
 
   @@index([companyId, entityType, entityId])
   @@index([companyId, createdAt])
+}
+
+enum Availability {
+  IN_STOCK
+  ON_ORDER
 }

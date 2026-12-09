@@ -1,41 +1,93 @@
-import { t } from '../../i18n';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { LoadState, Pagination, type PageInfo } from '../../components/states';
 import { useDebounced } from '../../components/useDebounced';
 import { useResource } from '../../components/useResource';
+import { t } from '../../i18n';
 import { canManageCatalog } from '../../shared/roles';
 import { useProfile } from '../auth/context';
-import { CATEGORIES, priceLabel, SALE_UNITS, type Product } from './model';
+import { AVAILABILITY, CATEGORIES, SALE_UNITS, type Product } from './model';
+import { ProductCard } from './ProductCard';
+
+const EMPTY = {
+  query: '',
+  category: '',
+  brand: '',
+  availability: '',
+  saleUnit: '',
+  status: 'active',
+};
+
+type Filters = typeof EMPTY;
+
+const Choice = (props: {
+  label: string;
+  value: string;
+  options: [value: string, label: string][];
+  onChange: (value: string) => void;
+}) => (
+  <select
+    aria-label={props.label}
+    value={props.value}
+    onChange={(e) => props.onChange(e.target.value)}
+  >
+    {props.options.map(([value, label]) => (
+      <option key={value} value={value}>
+        {label}
+      </option>
+    ))}
+  </select>
+);
 
 export const CatalogPage = () => {
   const { role } = useProfile();
-  const [filters, setFilters] = useState({
-    query: '',
-    status: 'active',
-    category: '',
-    saleUnit: '',
-  });
+  const [filters, setFilters] = useState<Filters>(EMPTY);
+  const [sort, setSort] = useState('name');
   const [page, setPage] = useState(1);
   const query = useDebounced(filters.query);
+  const brands = useResource<{ items: string[] }>('/products/brands');
 
-  const params = new URLSearchParams({ page: String(page), limit: '24', status: filters.status });
-  if (query.trim()) params.set('query', query.trim());
-  if (filters.category) params.set('category', filters.category);
-  if (filters.saleUnit) params.set('saleUnit', filters.saleUnit);
+  const params = new URLSearchParams({ page: String(page), limit: '24', sort });
+  for (const [key, value] of Object.entries({ ...filters, query: query.trim() })) {
+    if (value) params.set(key, value);
+  }
   const list = useResource<{ items: Product[]; pageInfo: PageInfo }>(`/products?${params}`);
 
-  const filter = (patch: Partial<typeof filters>) => {
+  const filter = (patch: Partial<Filters>) => {
     setFilters({ ...filters, ...patch });
     setPage(1);
   };
-  const filtered = Boolean(query || filters.category || filters.saleUnit);
+  const filtered = Object.entries(filters).some(([k, v]) => v !== EMPTY[k as keyof Filters]);
 
   return (
     <div className="page">
       <div className="heading">
-        <h1>{t('Каталог')}</h1>
-        {canManageCatalog(role) && <Link to="/catalog/new">{t('Добавить товар')}</Link>}
+        <div>
+          <h1>{t('Каталог')}</h1>
+          <p className="hint">
+            {list.data ? t('Найдено товаров: {0}', list.data.pageInfo.total) : ' '}
+          </p>
+        </div>
+        {canManageCatalog(role) && (
+          <Link to="/catalog/new" className="action">
+            <Plus size={18} aria-hidden="true" />
+            {t('Добавить товар')}
+          </Link>
+        )}
+      </div>
+
+      <div className="chips" role="group" aria-label={t('Категория')}>
+        {[['', t('Все категории')], ...Object.entries(CATEGORIES)].map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={filters.category === value}
+            onClick={() => filter({ category: value ?? '' })}
+          >
+            {label}
+          </button>
+        ))}
       </div>
       <div className="filters">
         <input
@@ -45,62 +97,65 @@ export const CatalogPage = () => {
           value={filters.query}
           onChange={(e) => filter({ query: e.target.value })}
         />
-        <select
-          aria-label={t('Статус')}
-          value={filters.status}
-          onChange={(e) => filter({ status: e.target.value })}
-        >
-          <option value="active">{t('Активные')}</option>
-          <option value="archived">{t('Архивные')}</option>
-          <option value="all">{t('Все')}</option>
-        </select>
-        <select
-          aria-label={t('Категория')}
-          value={filters.category}
-          onChange={(e) => filter({ category: e.target.value })}
-        >
-          <option value="">{t('Все категории')}</option>
-          {Object.entries(CATEGORIES).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label={t('Единица продажи')}
+        <Choice
+          label={t('Производитель')}
+          value={filters.brand}
+          options={[
+            ['', t('Все производители')],
+            ...(brands.data?.items ?? []).map((b): [string, string] => [b, b]),
+          ]}
+          onChange={(brand) => filter({ brand })}
+        />
+        <Choice
+          label={t('Наличие')}
+          value={filters.availability}
+          options={[['', t('Любое наличие')], ...Object.entries(AVAILABILITY)]}
+          onChange={(availability) => filter({ availability })}
+        />
+        <Choice
+          label={t('Единица продажи')}
           value={filters.saleUnit}
-          onChange={(e) => filter({ saleUnit: e.target.value })}
-        >
-          <option value="">{t('Любая продажа')}</option>
-          {Object.entries(SALE_UNITS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+          options={[['', t('Любая продажа')], ...Object.entries(SALE_UNITS)]}
+          onChange={(saleUnit) => filter({ saleUnit })}
+        />
+        <Choice
+          label={t('Статус')}
+          value={filters.status}
+          options={[
+            ['active', t('Активные')],
+            ['archived', t('Архивные')],
+            ['all', t('Все')],
+          ]}
+          onChange={(status) => filter({ status })}
+        />
+        <Choice
+          label={t('Сортировка')}
+          value={sort}
+          options={[
+            ['name', t('По названию')],
+            ['price_asc', t('Сначала дешевле за м²')],
+            ['price_desc', t('Сначала дороже за м²')],
+            ['new', t('Сначала новые')],
+          ]}
+          onChange={(value) => {
+            setSort(value);
+            setPage(1);
+          }}
+        />
+        {filtered && (
+          <button type="button" onClick={() => filter(EMPTY)}>
+            {t('Сбросить фильтры')}
+          </button>
+        )}
       </div>
 
       <LoadState {...list} />
       {list.data?.items.length === 0 && (
         <p className="empty">{filtered ? t('Ничего не найдено.') : t('Товаров пока нет.')}</p>
       )}
-      <ul className="grid cards">
+      <ul className="covering-grid">
         {list.data?.items.map((product) => (
-          <li key={product.id}>
-            <Link to={`/catalog/${product.id}`} className="product">
-              {product.image || product.texture ? (
-                <img src={(product.image ?? product.texture)!.thumbUrl} alt="" loading="lazy" />
-              ) : (
-                <span className="noimage">{t('Нет фото')}</span>
-              )}
-              <strong>{product.name}</strong>
-              <span className="hint">
-                {[product.brand, product.sku].filter(Boolean).join(' · ')}
-              </span>
-              <span>{priceLabel(product)}</span>
-              {!product.active && <span className="badge">{t('В архиве')}</span>}
-            </Link>
-          </li>
+          <ProductCard key={product.id} product={product} />
         ))}
       </ul>
       {list.data && <Pagination info={list.data.pageInfo} onPage={setPage} />}

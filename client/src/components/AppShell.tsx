@@ -1,5 +1,6 @@
 import {
   Box,
+  FileText,
   FolderKanban,
   KeyRound,
   Layers,
@@ -58,6 +59,7 @@ export const AppShell = () => {
     ['/designer', 'Room Designer', Box],
     ['/customers', t('Клиенты'), Users],
     ['/catalog', t('Каталог'), Layers],
+    ['/proposals', t('Предложения'), FileText],
   ];
   const settings: Item[] = [
     ...(role === 'owner' ? ([['/settings', t('Реквизиты'), Store]] as Item[]) : []),

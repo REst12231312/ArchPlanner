@@ -1,4 +1,4 @@
-import { t } from '../../i18n';
+import { locale, t } from '../../i18n';
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { LoadState } from '../../components/states';
@@ -7,6 +7,7 @@ import { api, errorMessage } from '../../services/api';
 import { canManageCatalog } from '../../shared/roles';
 import { useProfile } from '../auth/context';
 import { CATEGORIES, priceLabel, type Product } from './model';
+import { AvailabilityBadge, PricePerMeter } from './ProductCard';
 import { ProductForm } from './ProductForm';
 
 const Back = () => (
@@ -30,31 +31,47 @@ export const NewProductPage = () => {
   );
 };
 
-const Details = ({ product }: { product: Product }) => {
+/** Крупная фактура, фото и главное о товаре — это показывают покупателю. */
+const Showcase = ({ product }: { product: Product }) => {
   const rows: [string, string | null][] = [
+    [t('Производитель'), product.brand],
     [t('Категория'), CATEGORIES[product.category]],
-    [t('Бренд'), product.brand],
     ['SKU', product.sku],
     [t('Цена'), priceLabel(product)],
-    [t('Площадь упаковки'), product.packAreaM2 ? t('{0} м²', product.packAreaM2) : null],
+    [t('Толщина, мм'), product.thicknessMm?.toLocaleString(locale) ?? null],
+    [t('Класс износостойкости'), product.wearClass],
+    [t('Площадь упаковки, м²'), product.packAreaM2?.toLocaleString(locale) ?? null],
     [t('Запас по умолчанию'), `${product.defaultWastePercent} %`],
     [t('Описание'), product.description],
   ];
+  const main = product.texture ?? product.image;
   return (
-    <>
-      <dl>
-        {rows.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value ?? '—'}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="preview">
-        {product.image && <img src={product.image.thumbUrl} alt={t('Фото товара')} />}
-        {product.texture && <img src={product.texture.thumbUrl} alt={t('Текстура')} />}
+    <section className="showcase">
+      {main ? (
+        <img
+          className="hero-surface"
+          src={main.url}
+          alt={product.texture ? t('Фактура товара') : t('Фотография товара')}
+        />
+      ) : (
+        <span className="hero-surface swatch" aria-hidden="true" />
+      )}
+      {product.texture && product.image && (
+        <img className="hero-photo" src={product.image.url} alt={t('Фотография товара')} />
+      )}
+      <div className="panel">
+        <PricePerMeter product={product} />
+        <AvailabilityBadge value={product.availability} />
+        <dl>
+          {rows.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value ?? '—'}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
-    </>
+    </section>
   );
 };
 
@@ -101,25 +118,30 @@ export const ProductPage = () => {
               {failure}
             </p>
           )}
-          {canManageCatalog(role) ? (
-            <>
-              <p>
-                <button type="button" disabled={busy} onClick={() => void toggle(!product.active)}>
-                  {product.active ? t('В архив') : t('Восстановить')}
-                </button>
-              </p>
-              <ProductForm
-                key={product.updatedAt}
-                product={product}
-                onSaved={() => {
-                  setNotice(t('Изменения сохранены'));
-                  resource.reload();
-                }}
-              />
-            </>
-          ) : (
-            <Details product={product} />
-          )}
+          <div className={canManageCatalog(role) ? 'product-layout' : undefined}>
+            <Showcase product={product} />
+            {canManageCatalog(role) && (
+              <div>
+                <p>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void toggle(!product.active)}
+                  >
+                    {product.active ? t('В архив') : t('Восстановить')}
+                  </button>
+                </p>
+                <ProductForm
+                  key={product.updatedAt}
+                  product={product}
+                  onSaved={() => {
+                    setNotice(t('Изменения сохранены'));
+                    resource.reload();
+                  }}
+                />
+              </div>
+            )}
+          </div>
         </>
       )}
     </div>

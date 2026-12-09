@@ -107,6 +107,11 @@ export const seedDemo = async (db: Db, storage: Storage, email = DEMO_EMAIL) => 
         textureFileId: file.id,
         textureWidthM: 1.28,
         textureHeightM: 0.96,
+        brand: ['Demo Floor', 'Demo Wood', 'Demo Home'][index % 3],
+        thicknessMm:
+          category === 'parquet' ? 14 : category === 'laminate' ? 8 + (index % 2) * 2 : 4,
+        wearClass: category === 'parquet' ? null : String(31 + (index % 4)),
+        availability: index % 5 === 4 ? 'on_order' : 'in_stock',
       }),
     );
     firstProductId ||= product.id;

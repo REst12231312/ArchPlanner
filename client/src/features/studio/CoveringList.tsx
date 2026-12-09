@@ -84,6 +84,9 @@ export const CoveringList = (props: {
                 )}
                 <span className="material-text">
                   <strong>{product.name}</strong>
+                  {product.availability === 'on_order' && (
+                    <span className="badge on_order self-start">{t('Под заказ')}</span>
+                  )}
                   {product.sku && <small>{product.sku}</small>}
                   <span>{priceLabel(product)}</span>
                   <small>

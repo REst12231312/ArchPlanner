@@ -199,3 +199,63 @@ describe('tenant isolation: каталог и файлы', () => {
     expect(res.body).toEqual(random.body);
   });
 });
+
+describe('характеристики, наличие и сортировка', () => {
+  it('сохраняет характеристики; наличие по умолчанию «в наличии» и не мешает расчёту', async () => {
+    const res = await create(a, { thicknessMm: 8.5, wearClass: '33', availability: 'on_order' });
+    expect(res.body.product).toMatchObject({
+      thicknessMm: 8.5,
+      wearClass: '33',
+      availability: 'on_order',
+    });
+    expect((await create(a)).body.product.availability).toBe('in_stock');
+    const patched = await a
+      .patch(`/products/${res.body.product.id}`)
+      .send({ availability: 'in_stock' });
+    expect(patched.body.product).toMatchObject({ availability: 'in_stock', thicknessMm: 8.5 });
+  });
+
+  it.each([{ thicknessMm: 0 }, { thicknessMm: 101 }, { availability: 'sold' }])(
+    'отклоняет %o',
+    async (patch) => {
+      expect((await create(a, patch)).status).toBe(400);
+    },
+  );
+
+  it('считает цену м² и сортирует по ней независимо от единицы продажи', async () => {
+    const brand = `Бренд ${randomUUID().slice(0, 8)}`;
+    const pack = await create(a, { name: 'Бук', brand, priceMinor: 1_320_000, packAreaM2: 2.4 });
+    const meter = await create(a, {
+      name: 'Ару',
+      brand,
+      saleUnit: 'm2',
+      packAreaM2: null,
+      priceMinor: 600_000,
+    });
+    expect(pack.body.product.pricePerM2Minor).toBe(550_000);
+    expect(meter.body.product.pricePerM2Minor).toBe(600_000);
+
+    const names = async (sort: string) =>
+      (await a.get(`/products?brand=${encodeURIComponent(brand)}&sort=${sort}`)).body.items.map(
+        (p: { name: string }) => p.name,
+      );
+    expect(await names('price_asc')).toEqual(['Бук', 'Ару']);
+    expect(await names('price_desc')).toEqual(['Ару', 'Бук']);
+    expect(await names('name')).toEqual(['Ару', 'Бук']);
+    expect(await names('new')).toEqual(['Ару', 'Бук']);
+
+    expect((await a.get('/products/brands')).body.items).toContain(brand);
+    expect((await b.get('/products/brands')).body.items).not.toContain(brand);
+  });
+
+  it('фильтр по наличию', async () => {
+    const brand = `Склад ${randomUUID().slice(0, 8)}`;
+    await create(a, { brand, availability: 'on_order' });
+    await create(a, { brand });
+    const total = async (availability: string) =>
+      (await a.get(`/products?brand=${encodeURIComponent(brand)}&availability=${availability}`))
+        .body.pageInfo.total;
+    expect(await total('on_order')).toBe(1);
+    expect(await total('in_stock')).toBe(1);
+  });
+});

@@ -163,6 +163,30 @@ test('основной путь: от регистрации магазина д
     expect(content.subarray(0, 5).toString()).toBe('%PDF-');
   });
 
+  await test.step('новая версия со скидкой и доставкой, раздел предложений', async () => {
+    await page.getByRole('link', { name: 'Новая версия' }).click();
+    await field(page, 'Скидка на материалы, %').fill('10');
+    await page.getByRole('button', { name: 'Добавить расход' }).click();
+    await field(page, 'Название расхода 1').fill('Доставка');
+    await field(page, 'Сумма расхода 1, ₸').fill('5000');
+    const paper = page.getByRole('region', { name: 'Предпросмотр' });
+    await expect(paper).toContainText(money('123 800 ₸'));
+    await checkA11y(page, 'выпуск версии');
+    await page.getByRole('button', { name: 'Выпустить предложение' }).click();
+    await expect(page.getByRole('heading', { name: 'КП-000002', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Печать' })).toBeVisible();
+    await checkA11y(page, 'просмотр предложения');
+
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.getByRole('navigation')).toBeHidden();
+    await expect(page.getByRole('article')).toBeVisible();
+    await page.emulateMedia({ media: 'screen' });
+
+    await page.getByRole('link', { name: 'Предложения', exact: true }).click();
+    await expect(page.getByRole('row', { name: /КП-000002/ })).toContainText('взамен № КП-000001');
+    await checkA11y(page, 'предложения');
+  });
+
   await test.step('изменение цены не меняет выпущенное предложение', async () => {
     await page.goto('/catalog');
     await page.getByRole('link', { name: /Дуб E2E/ }).click();
@@ -172,7 +196,7 @@ test('основной путь: от регистрации магазина д
 
     await page.goto('/projects');
     await page.getByRole('link', { name: 'Гостиная E2E', exact: true }).click();
-    await expect(page.getByRole('row', { name: /КП-000001/ })).toContainText(money('132 000 ₸'));
+    await expect(page.getByRole('row', { name: /^КП-000001/ })).toContainText(money('132 000 ₸'));
   });
 
   await checkA11y(page, 'проект');

@@ -1,7 +1,7 @@
 import { Router, type RequestHandler } from 'express';
 import { getAuth, requireAuth, requirePermission } from '../../middleware/auth.js';
 import type { Db } from '../../shared/db.js';
-import { paginationSchema } from '../../shared/validation.js';
+import { listQuerySchema, paginationSchema } from '../../shared/validation.js';
 import type { Sessions } from '../auth/session.js';
 import type { Storage } from '../files/storage.js';
 import { createQuoteSchema, quotesService } from './quotes.service.js';
@@ -9,6 +9,16 @@ import { createQuoteSchema, quotesService } from './quotes.service.js';
 export const quotesRouter = (db: Db, sessions: Sessions, storage: Storage) => {
   const router = Router();
   const manage: RequestHandler[] = [requireAuth(sessions), requirePermission('projects:manage')];
+
+  router.post('/projects/:id/quotes/preview', ...manage, async (req, res) => {
+    const input = createQuoteSchema.parse(req.body);
+    res.json(await quotesService(db, storage, getAuth(req)).preview(req.params.id, input));
+  });
+
+  router.get('/quotes', ...manage, async (req, res) => {
+    const query = listQuerySchema.parse(req.query);
+    res.json(await quotesService(db, storage, getAuth(req)).listAll(query));
+  });
 
   router.post('/projects/:id/quotes', ...manage, async (req, res) => {
     const input = createQuoteSchema.parse(req.body);

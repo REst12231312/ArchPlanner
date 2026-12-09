@@ -7,7 +7,7 @@ import { useForm } from '../../components/useForm';
 import { api } from '../../services/api';
 import { moneyInput } from '../../shared/money';
 import { FileUpload } from './FileUpload';
-import { CATEGORIES, productFormSchema, SALE_UNITS, type Product } from './model';
+import { AVAILABILITY, CATEGORIES, productFormSchema, SALE_UNITS, type Product } from './model';
 
 const text = (value: number | null | undefined) =>
   value === null || value === undefined ? '' : String(value).replace('.', ',');
@@ -41,8 +41,14 @@ export const ProductForm = ({
           {form.failure}
         </p>
       )}
+      <h2 className="form-section">{t('Основное')}</h2>
       <Field label={t('Название')} name="name" defaultValue={product?.name} error={e.name} />
-      <Field label={t('Бренд')} name="brand" defaultValue={product?.brand ?? ''} error={e.brand} />
+      <Field
+        label={t('Производитель')}
+        name="brand"
+        defaultValue={product?.brand ?? ''}
+        error={e.brand}
+      />
       <Field label="SKU" name="sku" defaultValue={product?.sku ?? ''} error={e.sku} />
       <Select
         label={t('Категория')}
@@ -50,6 +56,7 @@ export const ProductForm = ({
         options={CATEGORIES}
         defaultValue={product?.category ?? 'laminate'}
       />
+      <h2 className="form-section">{t('Цена и упаковка')}</h2>
       <Select
         label={t('Единица продажи')}
         name="saleUnit"
@@ -77,12 +84,33 @@ export const ProductForm = ({
         defaultValue={text(product?.defaultWastePercent)}
         error={e.defaultWastePercent}
       />
+      <h2 className="form-section">{t('Характеристики')}</h2>
+      <Select
+        label={t('Наличие')}
+        name="availability"
+        options={AVAILABILITY}
+        defaultValue={product?.availability ?? 'in_stock'}
+      />
+      <Field
+        label={t('Толщина, мм (необязательно)')}
+        name="thicknessMm"
+        inputMode="decimal"
+        defaultValue={text(product?.thicknessMm)}
+        error={e.thicknessMm}
+      />
+      <Field
+        label={t('Класс износостойкости (необязательно)')}
+        name="wearClass"
+        defaultValue={product?.wearClass ?? ''}
+        error={e.wearClass}
+      />
       <TextArea
         label={t('Описание')}
         name="description"
         defaultValue={product?.description ?? ''}
         error={e.description}
       />
+      <h2 className="form-section">{t('Изображения')}</h2>
       <FileUpload
         label={t('Фото товара')}
         purpose="image"
